@@ -94,7 +94,7 @@ const D_CALC = { id: 'calcs', title: 'Calculations', tag: 'Drill', blurb: 'Rando
       const raw = $('#c-in').value; const v = parseAns(raw); if (isNaN(v)) { fb.hidden = false; fb.innerHTML = 'Type a number, e.g. 0.1234 or 1.25e-4.'; return; }
       const ok = Math.abs(v - c.ans) <= Math.abs(c.ans) * 0.005; const sfr = sigFigs(raw) === c.n; if (ok) { st.ok++; if (sfr) st.sfok++; } st.answered = true; fb.hidden = false;
       fb.innerHTML = (ok ? `<b class="okc">✓ Correct.</b> ` : `<b class="badc">✗ Not quite.</b> `) + `Answer: <b class="mono">${sf(c.ans, c.n)} ${c.unit}</b>` +
-        (ok && !sfr ? ` <span class="warnc">— but report ${c.n} sig figs (you gave ${sigFigs(raw)}).</span>` : '') + (!ok && Math.abs(v - c.ans) <= Math.abs(c.ans) * 0.02 ? ' <span class="warnc">Close: check rounding in the middle steps.</span>' : '') +
+        (ok && !sfr ? ` <span class="warnc">— but report ${c.n} sig figs (you gave ${sigFigs(raw)}). Multiply/divide: keep the fewest sig figs of any value used.</span>` : '') + (!ok && Math.abs(v - c.ans) <= Math.abs(c.ans) * 0.02 ? ' <span class="warnc">Close: check rounding in the middle steps.</span>' : '') +
         (!ok && c.ans && Math.abs(Math.log10(Math.abs(v / c.ans)) - Math.round(Math.log10(Math.abs(v / c.ans)))) < 0.01 && Math.round(Math.log10(Math.abs(v / c.ans))) !== 0 ? ' <span class="warnc">Off by a power of 10: did you convert mL to L?</span>' : '') +
         `<div class="sol"><b>Worked solution</b>${c.sol}</div>`;
       $('.go', view).textContent = st.i + 1 < st.N ? 'Next' : 'See score'; };
