@@ -129,7 +129,8 @@ function wireInput(w, cv) {
   const toW = e => { const r = cv.getBoundingClientRect(); return screenToWorld(w, (e.clientX - r.left) * cv.width / r.width / (window.devicePixelRatio || 1), (e.clientY - r.top) * cv.height / r.height / (window.devicePixelRatio || 1)); };
   let stopDrag = null;
   cv.addEventListener('pointerdown', e => {
-    cv.focus({ preventScroll: true }); const p = toW(e); const it = itemAt(w, p.x, p.y); w.ptr.x = p.x; w.ptr.y = p.y;
+    cv.focus({ preventScroll: true }); const p = toW(e); let it = itemAt(w, p.x, p.y);
+    if (!it && e.pointerType !== 'mouse') for (const [dx, dy] of [[12,0],[-12,0],[0,12],[0,-12],[22,0],[-22,0],[16,16],[-16,16],[16,-16],[-16,-16]]) { it = itemAt(w, p.x + dx, p.y + dy); if (it) break; } w.ptr.x = p.x; w.ptr.y = p.y;
     if (!it) { w.sel = null; UI.updateHint && UI.updateHint(); return; }
     cv.setPointerCapture(e.pointerId);
     if (it.type === 'buret') { w.sel = it; if (p.y > it.y - 82 && p.y < it.y - 40) stopDrag = { b: it, x0: p.x, s0: it.stop }; UI.updateHint && UI.updateHint(); return; }

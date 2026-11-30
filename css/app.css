@@ -165,3 +165,31 @@ body.ingame .nbstate{grid-column:1/-1;font-size:.7rem}
 body.ingame .nbstate:empty{display:none}
 body.ingame .docktabs button{padding:5px 10px;font-size:.82rem}
 @media (max-height:700px){body.ingame .benchbar p{-webkit-line-clamp:1}}
+/* ---------- touch / iPad ---------- */
+html.touch body.ingame{position:fixed;inset:0;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.touch body.ingame canvas{touch-action:none}
+html.touch .clickme{display:none!important}
+html.touch body.ingame .benchbar:hover p{-webkit-line-clamp:1;display:-webkit-box}
+body.ingame .benchbar p.open{-webkit-line-clamp:unset!important;display:block!important}
+.tpad{display:none}
+html.touch body.ingame .tpad{display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:8px;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));max-width:64vw;z-index:4;touch-action:none}
+body.ingame .tpad button{min-width:74px;height:54px;padding:0 14px;border-radius:14px;font:600 .95rem var(--f-sans,system-ui);color:#fff;background:rgba(12,16,21,.86);border:1px solid rgba(255,255,255,.2);box-shadow:0 4px 14px rgba(0,0,0,.3);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.ingame .tpad button.hold{border-color:rgba(224,69,127,.7)}
+body.ingame .tpad button.on{background:#e0457f;border-color:#e0457f;transform:scale(.96)}
+html.touch body.ingame .statusbar,html.touch body.ingame .dock{max-width:34vw}
+html.touch body.ingame .docktabs button,html.touch body.ingame .benchbar button{min-height:38px;padding:4px 12px}
+.rotate{display:none}
+@media (orientation:portrait){html.touch body.ingame .rotate{display:flex;position:fixed;inset:0;z-index:9;background:#11161b;color:#fff;align-items:center;justify-content:center;font:600 1.3rem system-ui;text-align:center;padding:30px}}
+/* ---------- calculation drill ---------- */
+.calc .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px;border-radius:10px;font-size:.84rem;background:var(--panel2);color:var(--muted);border:1px solid var(--line);opacity:.55}
+.chip.on{opacity:1;color:var(--ink);border-color:var(--accent)}
+.chip small{font-size:.7rem;color:var(--muted)}
+.calc .qtext{font-size:1.15rem;line-height:1.55;margin:8px 0 14px}
+.cin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cin input{font:1.1rem var(--f-mono);padding:9px 10px;width:220px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink)}
+.cin .unit{min-width:24px;color:var(--muted)}
+.calc .fb{margin-top:14px;line-height:1.5}
+.sol{margin-top:10px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--panel2);border-radius:6px}
+.steps{margin:6px 0 0;padding-left:20px}.steps li{margin:3px 0}
+.warnc{color:#b26a00}

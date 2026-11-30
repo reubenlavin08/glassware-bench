@@ -12,7 +12,13 @@ function updateCam(w, dt) {
   const cam = w.cam; let tx = WW / 2, ty = WH / 2, tz = 1;
   if (cam.focus) {
     tz = 2.3; const f = w.held || w.hand || w.sel;
-    if (f) { if (f.type === 'buret') { tx = f.x; ty = f.y - Math.max(levelH(f), 120) + 60; } else if (f.type === 'vpipet' || f.type === 'spipet') { tx = f.x; ty = f.y - 120; } else { tx = f.x; ty = f.y - 120; } }
+    const pouring = f && f.tilt > 0.02 && f.S ? receiverAt(w, lipOf(f), f).it : null;
+    if (pouring) { const lp = lipOf(f); const top = Math.min(lp.y, f.y - f.S.H) - 40, bot = pouring.y + 30; tz = clamp(WH * 0.92 / (bot - top), 1.0, 2.3); tx = (lp.x + pouring.x) / 2; ty = (top + bot) / 2; cam.fx = tx; cam.fy = ty; }
+    else if (f) { const nx = f.x, ny = f.type === 'buret' ? f.y - Math.max(levelH(f), 120) + 60 : f.y - 120;
+      // dead zone: only re-aim when the object nears the edge, so the view doesn't slide under your hand
+      if (cam.fx == null || Math.abs(nx - cam.fx) > WW / tz * 0.3 || Math.abs(ny - cam.fy) > WH / tz * 0.28 || f.type === 'buret') { cam.fx = nx; cam.fy = ny; }
+      tx = cam.fx; ty = cam.fy; }
+    if (false) { if (f.type === 'buret') { tx = f.x; ty = f.y - Math.max(levelH(f), 120) + 60; } else if (f.type === 'vpipet' || f.type === 'spipet') { tx = f.x; ty = f.y - 120; } else { tx = f.x; ty = f.y - 120; } }
     const hw = WW / 2 / tz, hh = WH / 2 / tz * (VIEW.h / VIEW.w) * (WW / WH); tx = clamp(tx, hw, WW - hw); ty = clamp(ty, Math.min(hh, WH / 2), Math.max(WH - hh, WH / 2));
   }
   const k = Math.min(1, dt * 6); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; cam.z += (tz - cam.z) * k;
@@ -264,6 +270,7 @@ function drawTiltedLiquid(c, it, inner) {
 
 /* only the keys that do something with what you are holding */
 function keysFor(w, s) {
+  if (window.TOUCH) return s ? '' : 'Drag anything to pick it up';
   if (!s) return 'Drag anything to pick it up · Q close-up';
   const t = s.type === 'bulb' && s.parent ? s.parent.type : s.type;
   const map = {

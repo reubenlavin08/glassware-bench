@@ -36,7 +36,7 @@ function home(view) {
   <div class="modepick" role="radiogroup" aria-label="Mode">${modeButtons()}</div></section>
   <h3>Benches</h3><div class="cards">${TASKS.map(t => card(t.id, t.title, t.blurb || '', best[t.id])).join('')}</div>
   <h3 class="mt">Quick drills</h3><div class="cards">${DRILLS.map(d => card(d.id, d.title, '', best[d.id])).join('')}</div>
-  <p class="note mt">Practice mode coaches you as you go. Exam mode stays silent and explains everything at the end. Needs a mouse and keyboard.</p>`;
+  <p class="note mt">Practice mode coaches you as you go. Exam mode stays silent and explains everything at the end. Works with a mouse + keyboard, or touch on an iPad.</p>`;
   wireModeButtons(view);
 }
 function card(id, title, body, best) { const b = best ? [best.practice != null ? `Practice ${best.practice}%` : '', best.exam != null ? `Exam ${best.exam}%` : ''].filter(Boolean).join(' · ') : ''; return `<a class="card" href="#${id}"><h2>${title}</h2>${body ? `<span class="muted">${body}</span>` : ''}${b ? `<span class="best">Best: ${b}</span>` : ''}</a>`; }
@@ -58,7 +58,7 @@ function startBench(view, task) {
    <div class="tabp" data-p="coach" hidden><ol class="coach"></ol><details><summary>Everything that happened</summary><ol class="log"></ol></details></div>
    <div class="tabp" data-p="keys" hidden><dl class="keys">${CONTROLS.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
   </div>
-  <div class="debrief" hidden></div>`;
+  <div class="debrief" hidden></div><div class="rotate">Turn your iPad sideways to play ↻</div>`;
   document.body.classList.add('ingame');
   $$('[data-tab]', view).forEach(b => b.onclick = () => { const open = b.getAttribute('aria-selected') === 'true' && !$('.dock', view).classList.contains('shut'); $('.dock', view).classList.toggle('shut', open); $$('[data-tab]', view).forEach(x => x.setAttribute('aria-selected', x === b)); $$('.tabp', view).forEach(p => p.hidden = p.dataset.p !== b.dataset.tab); });
   wireModeButtons(view);
@@ -66,7 +66,8 @@ function startBench(view, task) {
   let w = newWorld(task, MODE); w.nb = {}; UI.world = w;
   const fit = () => { let dw = window.innerWidth, dh = window.innerHeight; VIEW.w = dw; VIEW.h = dh; VIEW.dpr = window.devicePixelRatio || 1; VIEW.s0 = Math.min(dw / WW, dh / WH); cv.style.width = dw + 'px'; cv.style.height = dh + 'px'; cv.width = Math.round(dw * VIEW.dpr); cv.height = Math.round(dh * VIEW.dpr); };
   fit(); window.onresize = fit;
-  wireInput(w, cv);
+  wireInput(w, cv); wireTouchPad(view);
+  { const gp = $('.benchbar p', view); if (gp) gp.onclick = () => gp.classList.toggle('open'); }
   cv.addEventListener('focus', () => $('.clickme', view).hidden = true); cv.addEventListener('blur', () => $('.clickme', view).hidden = false);
   UI.onLog = () => { const ol = $('.log', view); if (ol) ol.innerHTML = w.log.slice(0, 40).map(l => `<li class="${l.kind}"><span class="mono">${fmtTime(l.t)}</span> ${l.text}</li>`).join(''); };
   UI.onCoach = renderCoach; UI.updateHint = () => {};
