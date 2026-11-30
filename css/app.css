@@ -238,3 +238,12 @@ a.primary.btnlink{background:var(--accent);color:var(--accent-ink,#fff)}
 .gbtns{display:flex;gap:8px;flex-wrap:wrap}
 [hidden]{display:none!important}
 .gcard h3{text-transform:none;letter-spacing:0;color:var(--ink)}
+/* ---------- exam hub + SA ---------- */
+.hub{margin:6px 0 18px}.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.part{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.ph{display:flex;gap:10px;align-items:flex-start;line-height:1.3}.pn{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font:600 .85rem var(--f-mono)}
+.pw{font-size:.82rem;color:var(--muted)}.pill{display:inline-block;padding:1px 8px;border-radius:9px;background:var(--panel2);color:var(--ink);font-weight:600;margin-right:4px}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.pl a{padding:5px 10px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:.86rem;background:var(--panel2)}.pl a small{color:var(--ok);font-weight:700;margin-left:3px}
+.sa textarea{width:100%;font:1rem var(--f-sans,system-ui);padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin-bottom:10px}
+.kp{display:flex;gap:9px;align-items:flex-start;padding:7px 0;line-height:1.4}.kp input{margin-top:4px;width:18px;height:18px}
+.keys2 .nx{margin-top:10px}.rd .gq,.sa .gq{margin-top:10px}

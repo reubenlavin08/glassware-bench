@@ -27,8 +27,8 @@ function home(view) {
   view.innerHTML = `
   <section class="hero"><h1>Glassware Practical Bench</h1>
   <p class="lede">Practise lab technique on a virtual bench. You get the goal, not the steps.</p>
-  <div class="modepick" role="radiogroup" aria-label="Mode">${modeButtons()}</div>
-  <div class="startpath"><a class="primary btnlink" href="#guide">1 · Technique speedrun</a><a class="btnlink ghostlink" href="#calcs">2 · Calculations</a><a class="btnlink ghostlink" href="#errors">3 · Error direction</a><a class="btnlink ghostlink" href="#titration">4 · Practise on the bench</a></div></section>
+  <div class="modepick" role="radiogroup" aria-label="Mode">${modeButtons()}</div></section>
+  ${examHubHtml()}
   <h3>Benches</h3><div class="cards">${TASKS.map(t => card(t.id, t.title, t.blurb || '', best[t.id])).join('')}</div>
   <h3 class="mt">Quick drills</h3><div class="cards">${DRILLS.map(d => card(d.id, d.title, '', best[d.id])).join('')}</div>
   <p class="note mt">Practice mode coaches you as you go. Exam mode stays silent and explains everything at the end. Works with a mouse + keyboard, or touch on an iPad.</p>`;
