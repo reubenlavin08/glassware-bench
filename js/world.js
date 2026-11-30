@@ -307,10 +307,14 @@ function tickBeaker(w, bk, dt) {
   bk.onHot = !!(hp && hp.on);
   if (bk.onHot && bk.V > 0) bk.T = Math.min(75, bk.T + dt * 1.2); else coolTo(bk, dt);
   bk.stirT = Math.max(0, (bk.stirT || 0) - dt);
+  const sl = w.sel; // hold S (Stir) with the beaker, or with a stirring rod that is in it
+  if (w.keys.KeyS && sl && (sl === bk || (sl.type === 'rod' && (sl.parent === bk || insideAt(bk, { x: sl.x, y: sl.y - 4 }))))) { bk.stirT = 0.4; bk.stirring = true; } else bk.stirring = false;
   if (bk.solid > 0 && bk.V > 8) {
-    const r = 0.025 * (bk.stirT > 0 ? 5 : 1) * (bk.T > 40 ? 3 : 1);
+    bk.solid0 = Math.max(bk.solid0 || 0, bk.solid);
+    const r = (bk.stirT > 0 ? 0.35 : 0.012) * (bk.T > 40 ? 2.5 : 1);
     const d = Math.min(bk.solid, r * dt); bk.solid -= d; bk.n.k = (bk.n.k || 0) + d / MW_KHP;
-    if (bk.solid < 1e-5) { bk.solid = 0; COACH.fire(w, 'dissolved', { bk }); }
+    const pct = Math.floor((1 - bk.solid / bk.solid0) * 4) * 25; if (pct > (bk.pctLog || 0) && pct < 100) { bk.pctLog = pct; logw(w, `Dissolving: about ${pct}% of the solid has dissolved${bk.stirT > 0 ? '' : ' (stir to speed it up: hold S with the rod in the beaker)'}.`); }
+    if (bk.solid < 1e-5) { bk.solid = 0; bk.pctLog = 0; bk.solid0 = 0; logw(w, 'All the solid has dissolved.'); COACH.fire(w, 'dissolved', { bk }); }
   }
 }
 /* ---- balances ---- */

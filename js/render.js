@@ -281,9 +281,9 @@ function keysFor(w, s) {
   const t = s.type === 'bulb' && s.parent ? s.parent.type : s.type;
   const map = {
     vpipet: 'S squeeze · W release · F finger · D drop · R roll · E eye level', spipet: 'S squeeze · W release · F finger · D drop · R roll · E eye level',
-    bulb: 'S squeeze · drop it on a pipet top', beaker: 'lift + Space pour', bottle: 'lift + Space pour', erlen: 'lift + Space pour · shake to swirl',
-    vflask: 'Space pour · Shift+I invert', vial: 'Space pour · C cap · I invert', wash: 'Space squirt · D small squirt', pasteur: 'W fill · D drop', indic: 'D one drop',
+    bulb: 'S squeeze · drop it on a pipet top', beaker: 'lift + Space pour · hold S to stir', bottle: 'lift + Space pour', erlen: 'lift + Space pour · shake to swirl',
+    vflask: 'stopper on, then Shift+I = invert holding the stopper (×20)', vial: 'Space pour · C cap · I invert', wash: 'Space squirt · D small squirt', pasteur: 'W fill · D drop', indic: 'D one drop',
     buret: '↑↓ stopcock · 0 close · D drop · Shift+D half drop · R roll · B card · E eye level', balance: 'T tare · O doors', spatula: 'Space scoop / tap off',
-    boat: 'lift + Space tip out', hotplate: 'P on/off', stirrer: 'M on/off · [ ] speed', funnel: 'drop it into a buret or flask', stopper: 'drop it on the flask', rod: 'drop into a beaker, wiggle to stir' };
+    boat: 'lift + Space tip out', hotplate: 'P on/off', stirrer: 'M on/off · [ ] speed', funnel: 'drop it into a buret or flask', stopper: 'drop it on the flask', rod: 'drop into a beaker, then hold S (or wiggle it) to stir' };
   return map[t] || '';
 }

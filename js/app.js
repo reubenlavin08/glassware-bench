@@ -6,7 +6,7 @@ const CONTROLS = [
   ['Anything', [['Drag', 'pick up and move'], ['Q', 'close-up camera'], ['X', 'hold to fast-forward'], ['H', 'hint (Practice)']]],
   ['Pipet', [['S', 'squeeze bulb'], ['W', 'release bulb (suction)'], ['F', 'hold: finger on top'], ['D', 'with F: drip'], ['R', 'with F: roll to rinse'], ['E', 'hold: eye level']]],
   ['Buret', [['↑ ↓', 'open / close stopcock'], ['0', 'shut stopcock'], ['D', 'one drop'], ['Shift D', 'half drop'], ['R', 'roll to rinse'], ['B', 'reader card'], ['E', 'hold: eye level']]],
-  ['Pouring', [['Space', 'hold to pour or squirt'], ['I', 'invert flask'], ['Shift I', 'invert holding stopper'], ['C', 'cap vial']]],
+  ['Pouring', [['Space', 'hold to pour or squirt'], ['S', 'stir (holding the rod or beaker)'], ['I', 'invert flask'], ['Shift I', 'invert holding stopper'], ['C', 'cap vial']]],
   ['Bench', [['T', 'tare balance'], ['O', 'balance doors'], ['M', 'stirrer on / off'], ['[ ]', 'stirrer speed'], ['P', 'hot plate']]]
 ];
 const keyCaps = k => k.split(' ').map(x => `<kbd>${x}</kbd>`).join('');

@@ -172,10 +172,10 @@ const T_STD = {
     ['Rough weigh: boat on the top-loading balance, tare (T), spatula ~2.0 g of KHP into the boat (Space).', w => (find(w, q => q.type === 'boat').solid || 0) > 1.6],
     ['Analytical balance: close the doors (O), wait for the stable dot, record boat + KHP.', w => w.nb.m1 && w.nb.m1.snap],
     ['Tip the KHP into the beaker (boat over the beaker, Space). Put the emptied boat back, doors closed, record it.', w => w.nb.m2 && w.nb.m2.snap],
-    ['Add ~30 mL DI water, put the rod in and stir (wiggle the rod) until no solid is left. Warm on the hot plate if you like, but let it cool.', w => happened(w, 'dissolved')],
+    ['Add ~30 mL DI water, put the rod in the beaker, then pick the rod up and hold S to stir until no solid is left. Warm on the hot plate if you like, but let it cool.', w => happened(w, 'dissolved')],
     ['Funnel in the flask, pour down the rod, then rinse the beaker, rod and funnel 3× into the flask.', w => find(w, q => q.type === 'vflask').V > 60],
     ['Remove the funnel, fill to a few cm below the mark, then use the dropper (W to fill, D for a drop) with E held until the meniscus sits on the mark.', w => Math.abs(vDisp(find(w, q => q.type === 'vflask')) - 100) < 0.03],
-    ['Stopper it and invert 20× holding the stopper (Shift + I).', w => (find(w, q => q.type === 'vflask').inv || 0) >= 20]
+    ['Drag the stopper onto the flask, select the flask, then press Shift + I 20 times (Shift = holding the stopper; I alone leaks).', w => (find(w, q => q.type === 'vflask').inv || 0) >= 20]
   ],
   grade(w, nb) {
     const f = find(w, q => q.type === 'vflask'); const R = [];

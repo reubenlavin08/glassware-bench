@@ -8,7 +8,9 @@ const PAD = {
   pipet: [['Squeeze', 'KeyS', 'hold'], ['Release', 'KeyW', 'hold'], ['Finger', 'KeyF', 'hold'], ['Drip', 'KeyD', 'hold'], ['Roll', 'KeyR', 'hold'], ['Eye level', 'KeyE', 'hold']],
   bulb: [['Squeeze', 'KeyS', 'hold'], ['Release', 'KeyW', 'hold']],
   pour: [['Pour', 'Space', 'hold']],
-  vflask: [['Pour', 'Space', 'hold'], ['Hold stopper', 'Shift', 'hold'], ['Invert', 'KeyI', 'tap'], ['Eye level', 'KeyE', 'hold']],
+  beaker: [['Pour', 'Space', 'hold'], ['Stir', 'KeyS', 'hold']],
+  rod: [['Stir', 'KeyS', 'hold']],
+  vflask: [['Pour', 'Space', 'hold'], ['Invert (holding stopper)', 'KeyI', 'shift'], ['Eye level', 'KeyE', 'hold']],
   vial: [['Pour', 'Space', 'hold'], ['Cap', 'KeyC', 'tap'], ['Invert', 'KeyI', 'tap']],
   wash: [['Squirt', 'Space', 'hold'], ['Small squirt', 'KeyD', 'tap']],
   pasteur: [['Fill', 'KeyW', 'tap'], ['Drop', 'KeyD', 'tap']],
@@ -23,7 +25,8 @@ function padFor(s) {
   if (!s) return [];
   const t = s.type === 'bulb' && s.parent ? s.parent.type : s.type;
   if (t === 'vpipet' || t === 'spipet') return PAD.pipet;
-  if (['beaker', 'bottle', 'erlen', 'boat'].includes(t)) return PAD.pour;
+  if (['bottle', 'erlen', 'boat'].includes(t)) return PAD.pour;
+  if (t === 'beaker') return PAD.beaker;
   return PAD[t] || [];
 }
 function wireTouchPad(view) {
