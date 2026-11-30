@@ -8,8 +8,9 @@ function camApply(w, c) {
   c.setTransform(VIEW.dpr * s, 0, 0, VIEW.dpr * s, VIEW.dpr * (VIEW.w / 2 - cam.x * s), VIEW.dpr * (VIEW.h / 2 - cam.y * s));
 }
 function screenToWorld(w, sx, sy) { const cam = w.cam, s = VIEW.s0 * cam.z; return { x: (sx - VIEW.w / 2) / s + cam.x, y: (sy - VIEW.h / 2) / s + cam.y }; }
+const VIEW_TOP = -190, VIEW_BOT = 870, VIEW_H = VIEW_BOT - VIEW_TOP;
 function updateCam(w, dt) {
-  const cam = w.cam; let tx = WW / 2, ty = WH / 2, tz = 1;
+  const cam = w.cam; let tx = WW / 2, ty = (VIEW_TOP + VIEW_BOT) / 2, tz = 1;
   if (cam.focus) {
     tz = 2.3; const f = w.held || w.hand || w.sel;
     const pouring = f && f.tilt > 0.02 && f.S ? receiverAt(w, lipOf(f), f).it : null;
@@ -19,7 +20,7 @@ function updateCam(w, dt) {
       if (cam.fx == null || Math.abs(nx - cam.fx) > WW / tz * 0.3 || Math.abs(ny - cam.fy) > WH / tz * 0.28 || f.type === 'buret') { cam.fx = nx; cam.fy = ny; }
       tx = cam.fx; ty = cam.fy; }
     if (false) { if (f.type === 'buret') { tx = f.x; ty = f.y - Math.max(levelH(f), 120) + 60; } else if (f.type === 'vpipet' || f.type === 'spipet') { tx = f.x; ty = f.y - 120; } else { tx = f.x; ty = f.y - 120; } }
-    const hw = WW / 2 / tz, hh = WH / 2 / tz * (VIEW.h / VIEW.w) * (WW / WH); tx = clamp(tx, hw, WW - hw); ty = clamp(ty, Math.min(hh, WH / 2), Math.max(WH - hh, WH / 2));
+    const hw = WW / 2 / tz, hh = WH / 2 / tz * (VIEW.h / VIEW.w) * (WW / WH); tx = clamp(tx, hw, WW - hw); ty = clamp(ty, Math.min(VIEW_TOP + hh, WH / 2), Math.max(WH - hh, WH / 2));
   }
   const k = Math.min(1, dt * 6); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; cam.z += (tz - cam.z) * k;
 }
@@ -173,11 +174,11 @@ function drawWorld(w, c) {
   }
   for (const d of w.drops) { c.fillStyle = mix(d.col || COL.water, '#4f8fc4', .4); c.beginPath(); c.ellipse(d.x, d.y, 2.2, 3, 0, 0, 7); c.fill(); }
   // practice: how much has gone in during this pour
-  { const pa = w.pourAcc; if (pa && w.mode === 'practice' && w.t - pa.t < 1.2 && pa.V > 0.05) { const t = pa.to, a = clamp(1 - (w.t - pa.t - 0.6) / 0.6, 0, 1); c.globalAlpha = a; const txt = `+${pa.V < 10 ? pa.V.toFixed(1) : Math.round(pa.V)} mL`; c.font = '700 15px "IBM Plex Sans", system-ui'; const tw = c.measureText(txt).width + 14, y = t.y - t.S.H - 22;
-      c.fillStyle = 'rgba(20,90,150,.92)'; c.beginPath(); c.roundRect(t.x - tw / 2, y - 12, tw, 22, 11); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(txt, t.x, y + 4); c.textAlign = 'left'; c.globalAlpha = 1; } }
+  { const pa = w.pourAcc; if (pa && w.mode === 'practice' && w.t - pa.t < 1.2 && pa.V > 0.05) { const t = pa.to, a = clamp(1 - (w.t - pa.t - 0.6) / 0.6, 0, 1); c.globalAlpha = a; const txt = `+${pa.V < 10 ? pa.V.toFixed(1) : Math.round(pa.V)} mL`; c.font = '700 15px "IBM Plex Sans", system-ui'; const tw = c.measureText(txt).width + 14, y = t.y - t.S.H + 14, bx = t.x + t.S.r(t.S.H) + 12 + tw / 2;
+      c.fillStyle = 'rgba(20,90,150,.92)'; c.beginPath(); c.roundRect(bx - tw / 2, y - 12, tw, 22, 11); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(txt, bx, y + 4); c.textAlign = 'left'; c.globalAlpha = 1; } }
   // aim: a thin dotted line and a dot where it would land (green = into glass, red = onto the bench)
   { const s = w.sel && w.sel.type === 'bulb' && w.sel.parent ? w.sel.parent : w.sel; const a = aimPoint(w, s); w.statusAim = '';
-    if (a && !w.streams.some(x => x.sx != null)) { const r = receiverAt(w, a.pt, a.src); const y2 = r.it ? Math.min(levelY(r.it), r.it.y - 3) : BENCH;
+    if (a && !w.streams.some(x => x.sx != null)) { const r = receiverAt(w, a.pt, a.src); const y2 = r.via ? r.via.y - r.via.S.H * 0.35 : r.it ? Math.min(levelY(r.it), r.it.y - 3) : BENCH;
       const col = r.it ? 'rgba(27,154,92,.85)' : 'rgba(205,50,50,.85)'; c.strokeStyle = col; c.lineWidth = 1.2; c.setLineDash([2, 6]); c.beginPath(); c.moveTo(a.pt.x, a.pt.y + 4); c.lineTo(a.pt.x, y2); c.stroke(); c.setLineDash([]);
       c.fillStyle = col; c.beginPath(); c.arc(a.pt.x, y2, 3.5, 0, 7); c.fill();
       w.statusAim = r.it ? `${a.verb} into the ${nm(r.via ? r.via : r.it)}` : r.miss ? `would miss the ${nm(r.miss)} opening` : 'would spill on the bench'; } }

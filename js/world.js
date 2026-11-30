@@ -53,7 +53,7 @@ const DEF = {
 
 function newWorld(task, mode) {
   const w = { task, mode, items: [], t: 0, keys: {}, sel: null, held: null, hand: null, ptr: { x: 0, y: 0, vx: 0, vy: 0 },
-    flags: { spill: 0, spillEvents: [] }, log: [], events: [], streams: [], hl: [], drops: [], stats: {}, notebook: {}, cam: { x: WW / 2, y: WH / 2, z: 1, tz: 1, focus: false }, fast: 1 };
+    flags: { spill: 0, spillEvents: [] }, log: [], events: [], streams: [], hl: [], drops: [], stats: {}, notebook: {}, cam: { x: WW / 2, y: 340, z: 1, tz: 1, focus: false }, fast: 1 };
   WORLD = w; task.setup(w); return w;
 }
 let WORLD = null;
@@ -119,7 +119,7 @@ function emit(w, src, dv, pt, why) {
   if (dv <= 0 || src.V <= 0) return { it: null };
   const r = receiverAt(w, pt, src);
   const liq = takeFrom(src, dv);
-  const endY = r.it ? Math.min(levelY(r.it), r.it.y - 3) : BENCH;
+  const endY = r.via ? r.via.y - r.via.S.H * 0.35 : r.it ? Math.min(levelY(r.it), r.it.y - 3) : BENCH; // a funnel catches the stream in its cone
   w.streams.push({ x: pt.x, y: pt.y, y2: Math.max(pt.y, r.it ? endY : BENCH), col: colorOf(src), bad: !r.it, w: why === 'drop' ? 0 : 1 });
   if (r.it) {
     if (r.via && r.via.V < r.via.film) { const keep = takeFrom(liq, Math.min(liq.V * .4, r.via.film - r.via.V)); pourInto(r.via, keep); }

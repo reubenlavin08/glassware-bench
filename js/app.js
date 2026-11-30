@@ -58,7 +58,7 @@ function startBench(view, task) {
   wireModeButtons(view);
   const cv = $('canvas', view), c = cv.getContext('2d'); readCols();
   let w = newWorld(task, MODE); w.nb = {}; UI.world = w;
-  const fit = () => { let dw = window.innerWidth, dh = window.innerHeight; VIEW.w = dw; VIEW.h = dh; VIEW.dpr = window.devicePixelRatio || 1; VIEW.s0 = Math.min(dw / WW, dh / WH); cv.style.width = dw + 'px'; cv.style.height = dh + 'px'; cv.width = Math.round(dw * VIEW.dpr); cv.height = Math.round(dh * VIEW.dpr); };
+  const fit = () => { let dw = window.innerWidth, dh = window.innerHeight; VIEW.w = dw; VIEW.h = dh; VIEW.dpr = window.devicePixelRatio || 1; VIEW.s0 = Math.min(dw / WW, dh / VIEW_H); /* VIEW_H includes headroom above the world */ cv.style.width = dw + 'px'; cv.style.height = dh + 'px'; cv.width = Math.round(dw * VIEW.dpr); cv.height = Math.round(dh * VIEW.dpr); };
   fit(); window.onresize = fit;
   wireInput(w, cv); wireTouchPad(view);
   { const gp = $('.benchbar p', view); if (gp) gp.onclick = () => gp.classList.toggle('open'); }
