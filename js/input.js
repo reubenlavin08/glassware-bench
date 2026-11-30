@@ -106,7 +106,7 @@ function keyAct(w, code, shift) {
 function buretDrop(w, b, half) {
   if (b.V <= 0.05) return;
   const amt = half ? DROP_B / 2 : DROP_B; b.hangL = b.hangL || Liq();
-  if (b.air > 0) { b.air = 0; COACH.fire(w, 'bubbleLate'); }
+  if (b.air > 0) { b.air = 0; COACH.fire(w, initRead(w, b.airT) ? 'bubbleLate' : 'bubbleCleared'); }
   pourInto(b.hangL, takeFrom(b, amt)); b.hang = b.hangL.V;
   if (b.touch) { pourInto(b.touch, takeFrom(b.hangL, b.hangL.V)); b.hang = 0; COACH.fire(w, 'titrantIn', { e: b.touch, v: amt, q: 0.05 }); }
   else if (b.hang >= HANG_MAX_B - 1e-9) buretDropFalls(w, b);

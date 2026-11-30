@@ -137,7 +137,7 @@ function onReceive(w, it, liq, src) {
   if (it.stock && src && src.type !== 'bottle') { w.flags.stockContam = true; COACH.fire(w, 'stockContam', { src }); }
   if (it.type === 'buret') {
     if (it.stop > 0 && src && src.type !== 'buret') w.flags.fillOpen = true;
-    if (it.wasEmpty && it.V > BURET.V50 + 1) { it.wasEmpty = false; it.air = 0.12; it.bubbleAt = rand(1.2, 3.5); it.fastT = 0; it.flowed = 0; }
+    if (it.wasEmpty && it.V > BURET.V50 + 1) { it.wasEmpty = false; it.air = 0.12; it.airT = w.t; it.bubbleAt = rand(1.2, 3.5); it.fastT = 0; it.flowed = 0; }
     if (it.upper && it.upper.V > 0 && levelH(it) > it.upperAt) pourInto(it, takeFrom(it.upper, it.upper.V));
     if (vDisp(it) > it.S.cap) { const over = takeFrom(it, it.V - it.S.cap); w.flags.spill += over.V; COACH.fire(w, 'buretOverflow'); }
   }
@@ -261,10 +261,10 @@ function tickBuret(w, b, dt) {
   if (q > 0) {
     let dv = Math.min(b.V - 0.0, q * dt);
     if (b.air > 0) { b.flowed = (b.flowed || 0) + dv; if (b.stop > 0.8) b.fastT = (b.fastT || 0) + dt;
-      if (b.fastT > 0.4 || b.flowed > b.bubbleAt) { const late = !(b.fastT > 0.4); b.air = 0; COACH.fire(w, late ? 'bubbleLate' : 'bubbleCleared'); } }
+      if (b.fastT > 0.4 || b.flowed > b.bubbleAt) { const late = !(b.fastT > 0.4) && initRead(w, b.airT); b.air = 0; COACH.fire(w, late ? 'bubbleLate' : 'bubbleCleared'); } }
     if (q < 0.3) { // forms drops
       b.hangL = b.hangL || Liq(); pourInto(b.hangL, takeFrom(b, dv)); b.hang = b.hangL.V;
-      if (b.touch) { pourInto(b.touch, takeFrom(b.hangL, b.hangL.V)); b.hang = 0; flow(w, b, b.touch, dv, 'buret'); onReceive(w, b.touch, { V: dv }, b); }
+      if (b.touch) { pourInto(b.touch, takeFrom(b.hangL, b.hangL.V)); b.hang = 0; flow(w, b, b.touch, dv, 'buret'); onReceive(w, b.touch, { V: dv }, b); if (b.touch.type === 'erlen') COACH.fire(w, 'titrantIn', { e: b.touch, v: dv, q }); }
       else if (b.hang >= HANG_MAX_B) buretDropFalls(w, b);
     } else { if (b.hang > 0) buretDropFalls(w, b); const r = emit(w, b, dv, tip, 'buret'); if (r.it && r.it.type === 'erlen') COACH.fire(w, 'titrantIn', { e: r.it, v: dv, q }); }
   }
@@ -277,6 +277,8 @@ function buretDropFalls(w, b) {
   if (r.it) { pourInto(r.it, d); onReceive(w, r.it, d, b); flow(w, b, r.it, d.V, 'buret'); w.hl.push(r.it); if (r.it.type === 'erlen') COACH.fire(w, 'titrantIn', { e: r.it, v: d.V, q: 0.05 }); }
   else { w.flags.spill += d.V; spillNote(w, b, d.V); }
 }
+/* an initial buret reading has been recorded (since time t) = a real trial is under way */
+function initRead(w, t = -1) { return !!w.nb && Object.values(w.nb).some(r => r && r.snap && /initial/i.test(r.label) && r.snap.t >= t); }
 const buretReading = b => buretReadingOf(b.V + (b.air || 0));
 
 /* ---- Erlenmeyer: stirring, local colour, phenolphthalein, CO2 fade ---- */

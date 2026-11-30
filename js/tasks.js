@@ -105,8 +105,8 @@ const T_TITR = {
     ['Wait ~30 s with the stopcock closed, hold E, record the final reading. Then do trial 2 in flask 2.', w => w.nb.f2 && w.nb.f2.snap]
   ],
   grade(w, nb) {
-    const R = []; const b = find(w, q => q.type === 'buret'); const flasks = w.items.filter(q => q.role === 'target' && (q.n.a || 0) > 0);
-    if (!flasks.length) return { error: 'Titrate at least one flask first.' };
+    const R = []; const b = find(w, q => q.type === 'buret'); const flasks = w.items.filter(q => q.role === 'target' && (q.n.a || 0) > 0 && (q.titrV || 0) > 0.5); // only flasks actually titrated (HCl + indicator or a recorded initial reading), not rinse dumps
+    if (!flasks.length) return { error: 'Titrate at least one flask first (HCl pipetted in, indicator added, NaOH from the buret).' };
     // readings
     const reads = ['i1', 'f1', 'i2', 'f2', 'i3', 'f3'].map(k => nb[k]).filter(r => r && r.snap);
     const readOK = r => Math.abs(num(r.typed) - r.snap.val) <= 0.021 && decimals(r.typed) === 2;
@@ -125,10 +125,10 @@ const T_TITR = {
     const epScore = endRows.map(r => r.over < -0.01 ? 0 : r.over <= 0.06 ? 1 : r.over <= 0.15 ? 0.6 : r.over <= 0.4 ? 0.3 : 0);
     R.push(row('Technique', 'Endpoint: palest pink lasting 30 s', 4 * epScore.reduce((a, b) => a + b, 0) / epScore.length, 4, endRows.map(r => `${nm(r.f)}: ${r.over < -0.01 ? `${(-r.over).toFixed(2)} mL short of the endpoint` : `${r.over.toFixed(2)} mL past equivalence`}`).join(' · '), SRC.titr));
     const ind = flasks.map(f => f.indDrops || 0);
-    R.push(row('Technique', '2–3 drops of indicator', ind.every(n => n >= 2 && n <= 3) ? 1 : 0, 1, `Drops used: ${ind.join(', ')}.`, SRC.titr));
-    R.push(row('Technique', 'Flask stirred while adding NaOH', flasks.every(f => (f.unstirred || 0) < 0.5) ? 1 : 0, 1, flasks.some(f => (f.unstirred || 0) >= 0.5) ? 'NaOH went in without stirring. Use the magnetic stirrer at low speed.' : '', SRC.buret));
-    R.push(row('Technique', 'Slowed to drops near the endpoint', flasks.every(f => !f.fastNear) ? 1 : 0, 1, flasks.some(f => f.fastNear) ? 'The stopcock was still open wide within about 1 mL of the endpoint.' : '', SRC.titr));
-    R.push(row('Technique', 'HCl portions pipetted correctly', flasks.every(f => f.pipC != null && f.pipC >= 0.9985 * w.cA && Math.abs(f.pipSetV - 25.10) <= 0.03) ? 2 : 1, 2, flasks.map(f => `${nm(f)}: ${f.pipC == null ? 'not pipetted' : `${(f.pipC / w.cA * 100).toFixed(2)}% strength, ${(f.pipSetV - 25.10 >= 0 ? '+' : '') + (f.pipSetV - 25.10).toFixed(3)} mL at the mark`}`).join(' · '), SRC.pipet));
+    R.push(row('Technique', '2–3 drops of indicator', ind.filter(n => n >= 2 && n <= 3).length / ind.length, 1, `Drops used: ${ind.join(', ')}.`, SRC.titr));
+    R.push(row('Technique', 'Flask stirred while adding NaOH', flasks.filter(f => (f.unstirred || 0) < 0.5).length / flasks.length, 1, flasks.some(f => (f.unstirred || 0) >= 0.5) ? `NaOH went in without stirring (${flasks.filter(f => (f.unstirred || 0) >= 0.5).map(nm).join(', ')}). Use the magnetic stirrer at low speed.` : '', SRC.buret));
+    R.push(row('Technique', 'Slowed to drops near the endpoint', flasks.filter(f => !f.fastNear).length / flasks.length, 1, flasks.some(f => f.fastNear) ? `The stopcock was still open wide within about 1 mL of the endpoint (${flasks.filter(f => f.fastNear).map(nm).join(', ')}).` : '', SRC.titr));
+    R.push(row('Technique', 'HCl portions pipetted correctly', 2 * flasks.filter(f => f.pipC != null && f.pipC >= 0.9985 * w.cA && Math.abs(f.pipSetV - 25.10) <= 0.03).length / flasks.length, 2, flasks.map(f => `${nm(f)}: ${f.pipC == null ? 'not pipetted' : `${(f.pipC / w.cA * 100).toFixed(2)}% strength, ${(f.pipSetV - 25.10 >= 0 ? '+' : '') + (f.pipSetV - 25.10).toFixed(3)} mL at the mark`}`).join(' · '), SRC.pipet));
     // replicates
     const vols = [[nb.i1, nb.f1], [nb.i2, nb.f2], [nb.i3, nb.f3]].filter(p => p[0] && p[1] && p[0].typed && p[1].typed).map(p => num(p[1].typed) - num(p[0].typed));
     let agree = false; for (let i = 0; i < vols.length; i++) for (let j = i + 1; j < vols.length; j++) if (Math.abs(vols[i] - vols[j]) <= 0.15) agree = true;
