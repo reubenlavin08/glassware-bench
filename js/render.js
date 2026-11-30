@@ -1,7 +1,7 @@
 /* render.js — draws the bench. World units → screen through a camera (Q = close-up that follows your hands). */
 'use strict';
 let COL = {};
-function readCols() { const cs = getComputedStyle(document.documentElement); for (const k of ['bg', 'panel', 'panel2', 'ink', 'muted', 'line', 'accent', 'ok', 'warn', 'bad']) COL[k] = cs.getPropertyValue('--' + k).trim() || '#888'; COL.water = '#cfe7f7'; COL.dye = '#1f4fd8'; COL.pink = '#e0218a'; COL.glass = '#7da3bd'; COL.glassDark = '#4f7189'; }
+function readCols() { const cs = getComputedStyle(document.documentElement); for (const k of ['bg', 'panel', 'panel2', 'ink', 'muted', 'line', 'accent', 'ok', 'warn', 'bad']) COL[k] = cs.getPropertyValue('--' + k).trim() || '#888'; COL.water = '#a6d2f1'; COL.dye = '#1f4fd8'; COL.pink = '#e0218a'; COL.glass = '#7da3bd'; COL.glassDark = '#4f7189'; }
 const VIEW = { w: 1, h: 1, s0: 1 };
 function camApply(w, c) {
   const cam = w.cam; const s = VIEW.s0 * cam.z;
@@ -165,11 +165,16 @@ function drawWorld(w, c) {
     if (!s.w && !s.bad) continue; const col = s.bad ? '#d9534f' : mix(s.col || COL.water, '#4f8fc4', .35);
     c.strokeStyle = col; c.lineCap = 'round';
     if (s.sx != null) { const thick = clamp(1.5 + (s.rate || 3) * 0.7, 2, 7); c.lineWidth = thick; c.beginPath(); c.moveTo(s.sx, s.sy); c.quadraticCurveTo(s.x - 2, s.sy + 4, s.x, Math.min(s.y2, s.sy + 30)); c.lineTo(s.x, s.y2); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(s.x, s.y2, thick * 1.6, 2, 0, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(s.x, s.y2, thick * 1.8, 2.5, 0, 0, 7); c.fill();
+      // ripples spreading where the stream hits, so you can see it's going in
+      if (!s.bad) for (let k = 0; k < 2; k++) { const ph = ((w.t * 2.2) + k * 0.5) % 1; c.strokeStyle = `rgba(40,110,170,${0.55 * (1 - ph)})`; c.lineWidth = 1.2; c.beginPath(); c.ellipse(s.x, s.y2, 4 + ph * 22, 1.5 + ph * 4, 0, 0, 7); c.stroke(); } }
     else { c.lineWidth = 2.4; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x, s.y2); c.stroke(); }
     c.lineCap = 'butt';
   }
   for (const d of w.drops) { c.fillStyle = mix(d.col || COL.water, '#4f8fc4', .4); c.beginPath(); c.ellipse(d.x, d.y, 2.2, 3, 0, 0, 7); c.fill(); }
+  // practice: how much has gone in during this pour
+  { const pa = w.pourAcc; if (pa && w.mode === 'practice' && w.t - pa.t < 1.2 && pa.V > 0.05) { const t = pa.to, a = clamp(1 - (w.t - pa.t - 0.6) / 0.6, 0, 1); c.globalAlpha = a; const txt = `+${pa.V < 10 ? pa.V.toFixed(1) : Math.round(pa.V)} mL`; c.font = '700 15px "IBM Plex Sans", system-ui'; const tw = c.measureText(txt).width + 14, y = t.y - t.S.H - 22;
+      c.fillStyle = 'rgba(20,90,150,.92)'; c.beginPath(); c.roundRect(t.x - tw / 2, y - 12, tw, 22, 11); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(txt, t.x, y + 4); c.textAlign = 'left'; c.globalAlpha = 1; } }
   // aim: a thin dotted line and a dot where it would land (green = into glass, red = onto the bench)
   { const s = w.sel && w.sel.type === 'bulb' && w.sel.parent ? w.sel.parent : w.sel; const a = aimPoint(w, s); w.statusAim = '';
     if (a && !w.streams.some(x => x.sx != null)) { const r = receiverAt(w, a.pt, a.src); const y2 = r.it ? Math.min(levelY(r.it), r.it.y - 3) : BENCH;
@@ -259,8 +264,7 @@ function statusLine(w) {
 function drawTiltedLiquid(c, it, inner) {
   // drawn inside the glass's rotated frame; undo the rotation so the surface is level in the room
   const pv = pivotOf(it), ang = tiltAngle(it), lip = lipOf(it);
-  const lyFlat = levelY(it); const pourT = clamp(it.tilt / pourStart(it), 0, 1);
-  const surf = lerp(lyFlat - (it.y - pv.y) * 0 , lip.y + 2, pourT) ;
+  const surf = surfaceY(it);
   c.save(); c.clip(inner);
   c.translate(pv.x, pv.y); c.rotate(-ang); c.translate(-pv.x, -pv.y);
   c.fillStyle = colorOf(it); c.globalAlpha = .88; c.fillRect(it.x - 400, surf, 800, 600);

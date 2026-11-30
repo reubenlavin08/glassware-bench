@@ -27,11 +27,11 @@ const vDisp = o => o.V * (1 + BETA * ((o.T ?? 20) - 20));   // volume you see (w
 
 /* ---------- item definitions ---------- */
 const DEF = {
-  beaker:   { cont: true, rests: true, film: 0.7, pour: 6, mass: 48 },
-  bottle:   { cont: true, rests: true, film: 3, pour: 5, mass: 320 },
-  erlen:    { cont: true, rests: true, film: 0.5, pour: 5, mass: 110 },
-  vflask:   { cont: true, rests: true, film: 0.5, pour: 3, mass: 75 },
-  vial:     { cont: true, rests: true, film: 0.15, pour: 2, mass: 12 },
+  beaker:   { cont: true, rests: true, film: 0.7, pour: 16, mass: 48 },
+  bottle:   { cont: true, rests: true, film: 3, pour: 18, mass: 320 },
+  erlen:    { cont: true, rests: true, film: 0.5, pour: 12, mass: 110 },
+  vflask:   { cont: true, rests: true, film: 0.5, pour: 7, mass: 75 },
+  vial:     { cont: true, rests: true, film: 0.15, pour: 3, mass: 12 },
   vpipet:   { cont: true, pipet: true, film: 0.10 },
   spipet:   { cont: true, pipet: true, film: 0.02 },
   pasteur:  { cont: true, film: 0.02 },
@@ -326,13 +326,13 @@ const balanceText = bal => (bal.disp == null ? 0 : bal.disp).toFixed(bal.res);
 /* ---- continuous hand actions: pouring, squirting, tapping solid ---- */
 function tickHands(w, dt) {
   const s = w.sel, K = w.keys;
-  for (const it of w.items) { const lifted = it.y < BENCH - 3 || w.held === it; const want = it === s && K.Space && lifted && ['beaker', 'bottle', 'erlen', 'vflask', 'vial', 'boat'].includes(it.type) ? 1 : 0; if (it === s && K.Space && !lifted && !it.liftMsg) { it.liftMsg = true; logw(w, 'Lift it off the bench and hold it over a container to pour.', 'warn'); } it.tiltA = it !== s ? 0 : clamp((it.tiltA || 0) + (want ? dt / 0.9 : -dt / 0.35), 0, 1); it.tilt = it.tiltA > 0.02 ? it.tiltA : 0; }
+  for (const it of w.items) { const lifted = it.y < BENCH - 3 || w.held === it; const want = it === s && K.Space && lifted && ['beaker', 'bottle', 'erlen', 'vflask', 'vial', 'boat'].includes(it.type) ? 1 : 0; if (it === s && K.Space && !lifted && !it.liftMsg) { it.liftMsg = true; logw(w, 'Lift it off the bench and hold it over a container to pour.', 'warn'); } it.tiltA = it !== s ? 0 : clamp((it.tiltA || 0) + (want ? dt / 1.3 : -dt / 0.35), 0, 1); it.tilt = it.tiltA > 0.02 ? it.tiltA : 0; }
   if (!s || !K.Space) return;
   if (['beaker', 'bottle', 'erlen', 'vflask', 'vial'].includes(s.type)) {
     if (s.type === 'vflask' && s.stoppered) return;
-    const sp = lipOf(s); const start = pourStart(s); if (s.tiltA < start) return;
+    const sp = lipOf(s); const head = sp.y - surfaceY(s); if (head <= 0.2) return; // surface must rise above the lip
     if (s.V > s.film + 0.001) {
-      const rate = (DEF[s.type].pour || 5) * (0.4 + 0.6 * Math.min(1, s.V / 40)) * clamp((s.tiltA - start) / Math.max(0.1, 1 - start), 0.08, 1);
+      const P = DEF[s.type].pour || 5; const rate = Math.min(P * 3, P * 0.15 * Math.pow(head, 1.5)); // weir flow: Q ∝ head^1.5
       let dv = Math.min(rate * dt, s.V - s.film);
       const r0 = receiverAt(w, { x: sp.x - 6, y: sp.y + 3 }, s);
       const narrow = r0.it && !r0.via && r0.it.S.r(r0.it.S.H) < 16 && r0.it.type !== 'erlen';
@@ -340,7 +340,7 @@ function tickHands(w, dt) {
       if (s.solid > 0) { const carried = s.solid * Math.min(0.5, dv / Math.max(s.V, 1)) * 0.6; s.solid -= carried; if (r0.it) { r0.it.solid = (r0.it.solid || 0) + carried; COACH.fire(w, 'solidPoured', { s, tgt: r0.it }); } }
       if (narrow) { const lost = takeFrom(s, dv * 0.45); w.flags.spill += lost.V; spillNote(w, s, lost.V, r0.it); COACH.fire(w, 'neckMiss', { s, tgt: r0.it }); dv *= 0.55; }
       if (s.type === 'beaker' && !rod && r0.it && (r0.it.type === 'vflask' || r0.via)) { const run = takeFrom(s, dv * 0.03); w.flags.spill += run.V; spillNote(w, s, run.V); COACH.fire(w, 'noRod', { s }); dv *= 0.97; }
-      const lip = { x: sp.x - 6, y: sp.y + 3 }; const before = w.streams.length; emit(w, s, dv, lip, 'pour'); const st = w.streams[before]; if (st) { st.sx = sp.x; st.sy = sp.y; st.rate = dv / dt; }
+      const lip = { x: sp.x - 6, y: sp.y + 3 }; const before = w.streams.length; emit(w, s, dv, lip, 'pour'); if (r0.it) { const pa = w.pourAcc; if (!pa || pa.to !== r0.it || w.t - pa.t > 0.6) w.pourAcc = { to: r0.it, V: 0, t: w.t }; w.pourAcc.V += dv; w.pourAcc.t = w.t; } const st = w.streams[before]; if (st) { st.sx = sp.x; st.sy = sp.y; st.rate = dv / dt; }
     }
   } else if (s.type === 'wash') {
     const sp = spoutOf(s); const dv = 3.0 * dt; squirt(w, s, sp, dv);
@@ -369,7 +369,7 @@ function squirt(w, s, sp, dv) {
   else { w.flags.spill += dv; spillNote(w, s, dv, r.miss); }
   flow(w, s, r.it, dv, 'squirt');
 }
-const TILT_MAX = { beaker: 1.15, bottle: 1.75, erlen: 1.55, vflask: 1.8, vial: 1.3, boat: 0.9 };
+const TILT_MAX = { beaker: 1.75, bottle: 2.2, erlen: 2.1, vflask: 2.3, vial: 2.0, boat: 0.9 };
 /* a real pour pivots on the lip, so the stream stays where you aimed it */
 function pivotOf(it) { return spoutOf(it); }
 function tiltAngle(it) { return -(TILT_MAX[it.type] || 1) * (it.tilt || 0); }
@@ -377,6 +377,24 @@ function rotPt(p, c, a) { const dx = p.x - c.x, dy = p.y - c.y; return { x: c.x 
 /* where the lip actually is right now (rotates with the glass) */
 function lipOf(it) { const sp = spoutOf(it); return it.tilt > 0.01 ? rotPt(sp, pivotOf(it), tiltAngle(it)) : sp; }
 /* fraction of full tilt at which liquid reaches the lip: a full beaker pours almost at once, a nearly empty one must be tipped far */
+/* Real free surface of a tilted vessel. The glass is a solid of revolution; slice it along its axis, and in each
+   circular slice the level line cuts off a circular segment. Sum the segments (true 3D volume) and binary-search
+   the room-level height L whose wetted volume equals what is in the glass. Returns room y (down = bigger). */
+function surfaceY(it) {
+  if (!(it.tilt > 0.01) || !it.S) return levelY(it);
+  const S = it.S, a = tiltAngle(it), sn = Math.sin(a), cs = Math.cos(a), pv = pivotOf(it), N = 60, dh = S.H / N;
+  const want = Math.min(vDisp(it), S.cap);
+  const segA = (r, d) => d >= r ? 0 : d <= -r ? Math.PI * r * r : r * r * Math.acos(d / r) - d * Math.sqrt(r * r - d * d);
+  const vol = L => { let v = 0; for (let i = 0; i < N; i++) { const h = (i + 0.5) * dh, r = S.r(h);
+      // room y of local point (u, h): pv.y + (it.x + u - pv.x)·sin + (it.y - h - pv.y)·cos ; wet where that is > L
+      const q = L - pv.y - (it.x - pv.x) * sn - (it.y - h - pv.y) * cs; let A;
+      if (Math.abs(sn) < 1e-6) A = q < 0 ? Math.PI * r * r : 0; else { const d = q / sn; A = sn > 0 ? segA(r, d) : Math.PI * r * r - segA(r, d); }
+      v += A * dh; } return v * S.k; };
+  const ys = [[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([sx, t]) => rotPt({ x: it.x + sx * S.r(t * S.H), y: it.y - t * S.H }, pv, a).y);
+  let lo = Math.min(...ys) - 40, hi = Math.max(...ys); // vol(lo) = most, vol(hi) = 0
+  for (let k = 0; k < 26; k++) { const m = (lo + hi) / 2; if (vol(m) > want) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
 function pourStart(it) { const f = clamp(it.V / ((it.S && it.S.cap) || 100), 0, 1); return clamp(0.15 + 0.7 * (1 - f), 0.15, 0.9); }
 function spoutOf(it) {
   switch (it.type) {
