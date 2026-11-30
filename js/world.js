@@ -53,7 +53,7 @@ const DEF = {
 
 function newWorld(task, mode) {
   const w = { task, mode, items: [], t: 0, keys: {}, sel: null, held: null, hand: null, ptr: { x: 0, y: 0, vx: 0, vy: 0 },
-    flags: { spill: 0, spillEvents: [] }, log: [], events: [], streams: [], hl: [], drops: [], stats: {}, notebook: {}, cam: { x: WW / 2, y: 340, z: 1, tz: 1, focus: false }, fast: 1 };
+    flags: { spill: 0, spillEvents: [] }, log: [], events: [], streams: [], hl: [], drops: [], stats: {}, notebook: {}, cam: { x: WW / 2, y: 420, z: 1, tz: 1, focus: false }, fast: 1 };
   WORLD = w; task.setup(w); return w;
 }
 let WORLD = null;

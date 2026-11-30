@@ -32,18 +32,18 @@ makeShape('bottle500', [[0, 50], [132, 50], [150, 24], [156, 12], [178, 12]], { 
 makeShape('erlen250', [[0, 62], [6, 63], [104, 18], [112, 15], [160, 15]], { h: 104, V: 265 });
 makeShape('vial20', [[0, 15], [66, 15]], { top: true, V: 22 });
 // 100.00 mL volumetric flask: round bulb, long neck, mark on the neck
-makeShape('vflask100', [[0, 30], ...ellipseSeg(2, 96, 8, 50).slice(1).filter(p => p[0] < 92), [92, 8], [270, 8]], { h: 205, V: 100.00 });
-makeShape('vflask250', [[0, 42], ...ellipseSeg(2, 128, 10, 66).slice(1).filter(p => p[0] < 124), [124, 10], [330, 10]], { h: 255, V: 250.0 });
+makeShape('vflask100', [[0, 30], ...ellipseSeg(2, 96, 8, 50).slice(1).filter(p => p[0] < 92), [92, 8], [210, 8]], { h: 165, V: 100.00 });
+makeShape('vflask250', [[0, 42], ...ellipseSeg(2, 128, 10, 66).slice(1).filter(p => p[0] < 124), [124, 10], [260, 10]], { h: 205, V: 250.0 });
 // 25 mL volumetric pipet: taper, lower stem, bulb, upper stem. Calibrated mark holds 25.10 mL (0.10 mL stays in the tip by design).
 makeShape('vpipet25', [[0, 0.7], [26, 2.2], [120, 2.4], ...ellipseSeg(122, 292, 2.4, 13.5).slice(1), [296, 2.4], [560, 2.4]], { h: 470, V: 25.10 });
 // 10 mL serological pipet, graduated 0.00 (top) to 10.00 (tip), blow-out type
 makeShape('spipet10', [[0, 0.8], [22, 4.0], [500, 4.0]], { h: 452, V: 10.00 });
 // 50 mL buret: tip, stopcock, then a long tube graduated 0 (top) … 50 (bottom)
-makeShape('buret50', [[0, 0.9], [44, 1.6], [70, 2.2], [92, 5.6], [610, 5.6]], { h: 580, V: 52.30 });
+makeShape('buret50', [[0, 0.9], [44, 1.6], [70, 2.2], [92, 5.6], [500, 5.6]], { h: 475, V: 52.30 });
 makeShape('pasteur', [[0, 0.8], [62, 2.2], [70, 4.6], [150, 4.6]], { top: true, V: 2.4 });
 makeShape('funnel', [[0, 2.5], [22, 2.5], [56, 30]], { top: true, V: 12 });
 /* calibration points for graduated items */
-const BURET = { h0: 560, h50: 96 };          // height of the 0.00 and 50.00 graduations
+const BURET = { h0: 460, h50: 96 };          // height of the 0.00 and 50.00 graduations
 BURET.V0 = SHAPES.buret50.V(BURET.h0); BURET.V50 = SHAPES.buret50.V(BURET.h50);
 BURET.scale = (BURET.V0 - BURET.V50) / 50;     // mL of glass per mL of scale (≈1 by construction below)
 const SPIPET = { h0: 452, h10: 0 };

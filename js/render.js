@@ -8,7 +8,7 @@ function camApply(w, c) {
   c.setTransform(VIEW.dpr * s, 0, 0, VIEW.dpr * s, VIEW.dpr * (VIEW.w / 2 - cam.x * s), VIEW.dpr * (VIEW.h / 2 - cam.y * s));
 }
 function screenToWorld(w, sx, sy) { const cam = w.cam, s = VIEW.s0 * cam.z; return { x: (sx - VIEW.w / 2) / s + cam.x, y: (sy - VIEW.h / 2) / s + cam.y }; }
-const VIEW_TOP = -190, VIEW_BOT = 870, VIEW_H = VIEW_BOT - VIEW_TOP;
+const VIEW_TOP = -40, VIEW_BOT = 880, VIEW_H = VIEW_BOT - VIEW_TOP;
 function updateCam(w, dt) {
   const cam = w.cam; let tx = WW / 2, ty = (VIEW_TOP + VIEW_BOT) / 2, tz = 1;
   if (cam.focus) {
