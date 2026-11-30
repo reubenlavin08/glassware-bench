@@ -202,14 +202,16 @@ function tickPipet(w, p, dt) {
   // a hanging drop goes wherever the tip touches or dips
   if (p.hang > 0 && (p.touch || p.sub)) { const tgt = p.touch || p.sub; pourInto(tgt, takeFrom(p.hangL, p.hangL.V)); p.hang = 0; flow(w, p, tgt, 0.0001, 'drop'); w.hl.push(tgt); COACH.fire(w, 'hangRemoved', { p, tgt }); }
   if (bulb) {
+    // press-time ramp: a tap is a gentle nudge, holding speeds up (like easing pressure on a real bulb)
+    const pressing = inHand && (K.KeyW || K.KeyS); bulb.pressT = pressing ? (bulb.pressT || 0) + dt : 0; const ramp = clamp(0.06 + bulb.pressT * bulb.pressT * 2.5, 0.06, 1);
     if (inHand && K.KeyW && bulb.sq > 0) { // release the bulb: suction
-      const d = Math.min(bulb.sq, 0.16 * dt); bulb.sq -= d; let want = d * BULB_CAP;
+      const d = Math.min(bulb.sq, 0.16 * dt * ramp); bulb.sq -= d; let want = d * BULB_CAP;
       if (p.sub) { const got = takeFrom(p.sub, Math.min(want, p.sub.V)); pourInto(p, got); flow(w, p.sub, p, got.V, 'draw'); w.hl.push(p.sub); p.drained = false; p.tailDone = false; p.blownNow = false; COACH.fire(w, 'draw', { p, src: p.sub, v: got.V }); if (p.upper && p.upper.V > 0 && levelH(p) > p.upperAt) pourInto(p, takeFrom(p.upper, p.upper.V)); }
       else if (p.V > 0.2) COACH.fire(w, 'airDrawn', { p });
       if (p.V > S.cap) { takeFrom(p, p.V - S.cap); p.flood = true; COACH.fire(w, 'flood', { p }); }
     }
     if (inHand && K.KeyS && bulb.sq < 1) { // squeeze: push liquid (or air) out
-      const d = Math.min(1 - bulb.sq, 0.5 * dt); bulb.sq += d; const push = d * BULB_CAP * 0.6;
+      const d = Math.min(1 - bulb.sq, 0.5 * dt * ramp); bulb.sq += d; const push = d * BULB_CAP * 0.6;
       const floor = vol ? 0.01 : 0.0;
       if (p.V > floor + 1e-6) { const was = p.drained; const r = emit(w, p, Math.min(push, p.V - floor), tip, 'squeeze'); if (was && r.it && !p.blownNow) { p.blownNow = true; if (r.it.role === 'target') p.blown = true; COACH.fire(w, 'blowOut', { p, tgt: r.it }); } if (p.V <= floor + 1e-6) p.drained = true; }
       else if (p.sub) COACH.fire(w, 'bubbles', { p });
@@ -217,7 +219,7 @@ function tickPipet(w, p, dt) {
     return;
   }
   if (p.finger) {
-    if (K.KeyD) { p.dripT = (p.dripT || 0) + dt; if (p.dripT > 0.42) { p.dripT = 0; pipetDrop(w, p); } } else p.dripT = 0.3;
+    if (K.KeyD) { p.dripT = (p.dripT || 0) + dt; if (p.dripT > 0.5) { p.dripT = 0; pipetDrop(w, p); } } else p.dripT = 0;
     return;
   }
   // open top: gravity drain
@@ -326,13 +328,13 @@ const balanceText = bal => (bal.disp == null ? 0 : bal.disp).toFixed(bal.res);
 /* ---- continuous hand actions: pouring, squirting, tapping solid ---- */
 function tickHands(w, dt) {
   const s = w.sel, K = w.keys;
-  for (const it of w.items) { const lifted = it.y < BENCH - 3 || w.held === it; const want = it === s && K.Space && lifted && ['beaker', 'bottle', 'erlen', 'vflask', 'vial', 'boat'].includes(it.type) ? 1 : 0; if (it === s && K.Space && !lifted && !it.liftMsg) { it.liftMsg = true; logw(w, 'Lift it off the bench and hold it over a container to pour.', 'warn'); } it.tiltA = it !== s ? 0 : clamp((it.tiltA || 0) + (want ? dt / 0.6 : -dt / 0.3), 0, 1); it.tilt = it.tiltA > 0.02 ? it.tiltA : 0; }
+  for (const it of w.items) { const lifted = it.y < BENCH - 3 || w.held === it; const want = it === s && K.Space && lifted && ['beaker', 'bottle', 'erlen', 'vflask', 'vial', 'boat'].includes(it.type) ? 1 : 0; if (it === s && K.Space && !lifted && !it.liftMsg) { it.liftMsg = true; logw(w, 'Lift it off the bench and hold it over a container to pour.', 'warn'); } const flowing = want && it.S && it.tilt > 0.01 && lipOf(it).y - surfaceY(it) > 0.2; it.tiltA = it !== s ? 0 : clamp((it.tiltA || 0) + (want ? dt / (flowing ? 4 : 0.5) : -dt / 0.3), 0, 1); it.tilt = it.tiltA > 0.02 ? it.tiltA : 0; }
   if (!s || !K.Space) return;
   if (['beaker', 'bottle', 'erlen', 'vflask', 'vial'].includes(s.type)) {
     if (s.type === 'vflask' && s.stoppered) return;
     const sp = lipOf(s); const head = sp.y - surfaceY(s); if (head <= 0.2) return; // surface must rise above the lip
     if (s.V > s.film + 0.001) {
-      const P = DEF[s.type].pour || 5; const rate = Math.min(P * 3, P * 0.15 * Math.pow(head, 1.5)); // weir flow: Q ∝ head^1.5
+      const P = DEF[s.type].pour || 5; const rate = Math.min(P * 2, P * 0.08 * Math.pow(head, 1.5)); // weir flow: Q ∝ head^1.5
       let dv = Math.min(rate * dt, s.V - s.film);
       const r0 = receiverAt(w, { x: sp.x - 6, y: sp.y + 3 }, s);
       const narrow = r0.it && !r0.via && r0.it.S.r(r0.it.S.H) < 16 && r0.it.type !== 'erlen';
@@ -381,7 +383,7 @@ function lipOf(it) { const sp = spoutOf(it); return it.tilt > 0.01 ? rotPt(sp, p
    circular slice the level line cuts off a circular segment. Sum the segments (true 3D volume) and binary-search
    the room-level height L whose wetted volume equals what is in the glass. Returns room y (down = bigger). */
 function surfaceY(it) {
-  if (!(it.tilt > 0.01) || !it.S) return levelY(it);
+  if (!it.S) return it.y; if (!(it.tilt > 0.01)) return levelY(it);
   const S = it.S, a = tiltAngle(it), sn = Math.sin(a), cs = Math.cos(a), pv = pivotOf(it), N = 60, dh = S.H / N;
   const want = Math.min(vDisp(it), S.cap);
   const segA = (r, d) => d >= r ? 0 : d <= -r ? Math.PI * r * r : r * r * Math.acos(d / r) - d * Math.sqrt(r * r - d * d);
