@@ -101,6 +101,7 @@ function handIn(view, task, w) {
   if (g.error) { box.hidden = false; box.innerHTML = `<div class="pane warnbox"><button class="ghost closer">✕</button>${g.error}</div>`; $('.closer', box).onclick = () => { box.hidden = true; }; return; }
   const got = g.rows.reduce((a, r) => a + r.got, 0), max = g.rows.reduce((a, r) => a + r.max, 0), pct = Math.round(100 * got / max);
   const best = store.get('best', {}); best[task.id] = best[task.id] || {}; if (!(best[task.id][w.mode] >= pct)) best[task.id][w.mode] = pct; store.set('best', best);
+  const last = store.get('last', {}); last[task.id] = { mode: w.mode, pct, at: Date.now() }; store.set('last', last);
   const cats = ['Result', 'Technique', 'Data', 'Calc'];
   const slips = (w.events.filter(e => NOTES[e.ev] && NOTES[e.ev][0] === 'slip').map(e => ({ t: e.t, text: NOTES[e.ev][1] })).concat((w.coach || []).filter(n => n.kind === 'slip').map(n => ({ t: n.t, text: n.text }))));
   const seen = new Set(); const tl = slips.sort((a, b) => a.t - b.t).filter(s => { const k = s.text; if (seen.has(k)) return false; seen.add(k); return true; });

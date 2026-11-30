@@ -43,18 +43,17 @@ const XGEN = {
 
   exp1full: { name: 'Exp 1: lead gravimetric + toxicity', exp: 'Exp 1', make() {
     const b1 = rr(15, 22, 4), ms = rr(0.80, 0.95, 4), b2 = +(b1 - ms).toFixed(4); const pct = rr(30, 65, 2) / 100; const mp = +(ms * pct * M.PbSO4 / M.Pb).toFixed(4);
-    const c2 = rr(28, 34, 4), c1 = +(c2 + rr(0.0012, 0.0040, 4)).toFixed(4), c3 = +(c2 - 0.0002).toFixed(4);
-    const p3 = +(c3 + mp).toFixed(4), p2 = +(p3 + 0.0003).toFixed(4), p1 = +(p3 + rr(0.0030, 0.0090, 4)).toFixed(4);
+    const c3 = rr(28, 34, 4); const p3 = +(c3 + mp).toFixed(4), pw = +(p3 - rr(0.0025, 0.0070, 4)).toFixed(4);
     const mPbSO4 = p3 - c3, mPb = mPbSO4 * M.Pb / M.PbSO4, pctPb = mPb / ms * 100;
     const body = pick([60, 70, 80, 100]), dose = body * 0.100 * 0.800 / 0.05 / 1000, Vw = dose / mPb * 1000, days = Vw / 2;
     const mRough = pick([0.8, 0.9]), VNa = mRough / M.Pb / 0.35 * 1000;
-    return { intro: `Pre-lab: the solid sample is about <b>${mRough} g</b>. In the lab, Pb²⁺ is precipitated as PbSO₄ (303.26 g/mol; Pb = 207.2 g/mol) with 0.35 M Na₂SO₄, filtered into a crucible and heated to constant mass.
-      ${tbl(['Weighing', 'Mass (g)'], [['Bottle + sample, before', f4(b1)], ['Bottle + sample, after', f4(b2)], ['Empty crucible, heating 1', f4(c1)], ['Empty crucible, heating 2', f4(c2)], ['Empty crucible, heating 3', f4(c3)], ['Crucible + PbSO₄, heating 1', f4(p1)], ['Crucible + PbSO₄, heating 2', f4(p2)], ['Crucible + PbSO₄, heating 3', f4(p3)]])}
-      <p class="note">Constant mass = two heatings in a row within 0.0005 g; use the last one.</p>`,
+    return { intro: `Pre-lab: the solid sample is about <b>${mRough} g</b>. In the lab, Pb²⁺ is precipitated as PbSO₄ (303.26 g/mol; Pb = 207.2 g/mol) with 0.35 M Na₂SO₄, filtered into a sintered glass crucible, washed with ethanol and dried in the oven.
+      ${tbl(['Weighing', 'Mass (g)'], [['Bottle + sample, before', f4(b1)], ['Bottle + sample, after', f4(b2)], ['Empty crucible (cooled to room temperature)', f4(c3)], ['Crucible + PbSO₄, straight from the oven (still warm)', f4(pw)], ['Crucible + PbSO₄, cooled to room temperature', f4(p3)]])}
+      `,
       parts: [
         { q: `Pre-lab: assuming the whole ${mRough} g sample were Pb, what volume of 0.35 M Na₂SO₄ is needed to precipitate it (mL, 2 sig figs)?`, ans: VNa, n: 2, unit: 'mL', tol: 0.03, sol: [`mol Pb = ${mRough} / 207.2 = ${sf(mRough / M.Pb, 3)} mol = mol SO₄²⁻ needed (1 : 1)`, `V = ${sf(mRough / M.Pb, 3)} / 0.35 = ${sf(VNa / 1000, 2)} L = <b>${sf(VNa, 2)} mL</b> (this is the maximum ever needed, so excess is guaranteed)`] },
         { q: 'Mass of sample (g)?', ans: ms, n: 4, unit: 'g', sol: [`${f4(b1)} − ${f4(b2)} = <b>${f4(ms)} g</b>`] },
-        { q: 'Mass of PbSO₄ (g)?', ans: mPbSO4, n: sigFigs(f4(mPbSO4)), unit: 'g', sol: [`Use the constant (last) masses: ${f4(p3)} − ${f4(c3)} = <b>${f4(mPbSO4)} g</b>`, `Heating 1 values are too high (still wet) — never use them`] },
+        { q: 'Mass of PbSO₄ (g)?', ans: mPbSO4, n: sigFigs(f4(mPbSO4)), unit: 'g', sol: [`Use the room-temperature masses: ${f4(p3)} − ${f4(c3)} = <b>${f4(mPbSO4)} g</b>`, `The warm reading is too LOW: rising hot air pushes up on the pan (buoyancy). Never weigh warm objects`] },
         { q: '% Pb in the sample?', ans: pctPb, n: 4, unit: '%', sol: [`mass Pb = ${f4(mPbSO4)} × (207.2 / 303.26) = ${sf(mPb, 4)} g`, `% Pb = ${sf(mPb, 4)} / ${f4(ms)} × 100 = <b>${sf(pctPb, 4)} %</b>`] },
         { q: `Application: the sample was boiled down from 1000 L of town water. Kidney failure occurs at 0.800 mg Pb per L of blood. A ${body} kg person has 100 mL blood per kg, absorbs 5% of ingested lead, and drinks 2 L/day. How many days until kidney failure?`, ans: days, n: 3, unit: 'days', tol: 0.012, sol: [`Pb in blood needed = ${body} kg × 0.100 L/kg × 0.800 mg/L = ${sf(body * 0.08, 3)} mg`, `Ingested dose = ${sf(body * 0.08, 3)} mg / 0.05 = ${sf(dose * 1000, 3)} mg = ${sf(dose, 3)} g`, `Pb per 1000 L = ${sf(mPb, 4)} g → water needed = ${sf(dose, 3)} / ${sf(mPb, 4)} × 1000 L = ${sf(Vw, 3)} L`, `Days = ${sf(Vw, 3)} / 2 L/day = <b>${sf(days, 3)} days</b>`] }] }; } },
 

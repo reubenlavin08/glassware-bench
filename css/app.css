@@ -258,3 +258,16 @@ a.primary.btnlink{background:var(--accent);color:var(--accent-ink,#fff)}
 .xpart.right .qtext b:first-child{color:#2f9e5b}.xpart.wrong .qtext b:first-child{color:#d64545}
 .xpart .qtext{font-size:1.02rem;margin:4px 0 8px}
 .xend{margin-top:14px}
+
+/* ---------- mock exam ---------- */
+.mock h3{margin:22px 0 6px;padding-top:12px;border-top:2px solid var(--line)}
+.mockbar{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;padding:8px 0;background:var(--panel)}
+.mockbar .timer{margin-left:auto}.mockbar .timer.over{color:#d64545;font-weight:700}
+.prac{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.prac b{flex:1 1 320px}
+.mq,.sq{padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.mopt{display:block;padding:4px 6px;border-radius:6px;cursor:pointer}.mopt:hover{background:var(--panel2)}
+.mq.right .qtext b:first-child{color:#2f9e5b}.mq.wrong .qtext b:first-child{color:#d64545}
+.sq textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink)}
+.cp h4{margin:16px 0 4px}.mockres{margin-top:18px}
+.mockcta{display:flex;flex-direction:column;gap:2px;margin:8px 0 12px;padding:12px 16px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none}
+.mockcta span{font-size:.85rem;opacity:.9}
