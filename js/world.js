@@ -326,7 +326,7 @@ const balanceText = bal => (bal.disp == null ? 0 : bal.disp).toFixed(bal.res);
 /* ---- continuous hand actions: pouring, squirting, tapping solid ---- */
 function tickHands(w, dt) {
   const s = w.sel, K = w.keys;
-  for (const it of w.items) { const lifted = it.y < BENCH - 3 || w.held === it; const want = it === s && K.Space && lifted && ['beaker', 'bottle', 'erlen', 'vflask', 'vial', 'boat'].includes(it.type) ? 1 : 0; if (it === s && K.Space && !lifted && !it.liftMsg) { it.liftMsg = true; logw(w, 'Lift it off the bench and hold it over a container to pour.', 'warn'); } it.tiltA = it !== s ? 0 : clamp((it.tiltA || 0) + (want ? dt / 1.3 : -dt / 0.35), 0, 1); it.tilt = it.tiltA > 0.02 ? it.tiltA : 0; }
+  for (const it of w.items) { const lifted = it.y < BENCH - 3 || w.held === it; const want = it === s && K.Space && lifted && ['beaker', 'bottle', 'erlen', 'vflask', 'vial', 'boat'].includes(it.type) ? 1 : 0; if (it === s && K.Space && !lifted && !it.liftMsg) { it.liftMsg = true; logw(w, 'Lift it off the bench and hold it over a container to pour.', 'warn'); } it.tiltA = it !== s ? 0 : clamp((it.tiltA || 0) + (want ? dt / 0.6 : -dt / 0.3), 0, 1); it.tilt = it.tiltA > 0.02 ? it.tiltA : 0; }
   if (!s || !K.Space) return;
   if (['beaker', 'bottle', 'erlen', 'vflask', 'vial'].includes(s.type)) {
     if (s.type === 'vflask' && s.stoppered) return;
