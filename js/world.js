@@ -28,7 +28,7 @@ const vDisp = o => o.V * (1 + BETA * ((o.T ?? 20) - 20));   // volume you see (w
 /* ---------- item definitions ---------- */
 const DEF = {
   beaker:   { cont: true, rests: true, film: 0.7, pour: 16, mass: 48 },
-  bottle:   { cont: true, rests: true, film: 3, pour: 18, mass: 320 },
+  bottle:   { cont: true, rests: true, film: 1, pour: 18, mass: 320 },
   erlen:    { cont: true, rests: true, film: 0.5, pour: 12, mass: 110 },
   vflask:   { cont: true, rests: true, film: 0.5, pour: 7, mass: 75 },
   vial:     { cont: true, rests: true, film: 0.15, pour: 3, mass: 12 },
@@ -385,7 +385,7 @@ function lipOf(it) { const sp = spoutOf(it); return it.tilt > 0.01 ? rotPt(sp, p
 function surfaceY(it) {
   if (!it.S) return it.y; if (!(it.tilt > 0.01)) return levelY(it);
   const S = it.S, a = tiltAngle(it), sn = Math.sin(a), cs = Math.cos(a), pv = pivotOf(it), N = 60, dh = S.H / N;
-  const want = Math.min(vDisp(it), S.cap);
+  const want = Math.max(0, Math.min(vDisp(it) - (it.film || 0), S.cap)); // the wall film clings; only the rest pools
   const segA = (r, d) => d >= r ? 0 : d <= -r ? Math.PI * r * r : r * r * Math.acos(d / r) - d * Math.sqrt(r * r - d * d);
   const vol = L => { let v = 0; for (let i = 0; i < N; i++) { const h = (i + 0.5) * dh, r = S.r(h);
       // room y of local point (u, h): pv.y + (it.x + u - pv.x)·sin + (it.y - h - pv.y)·cos ; wet where that is > L

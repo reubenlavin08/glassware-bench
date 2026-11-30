@@ -262,6 +262,7 @@ function statusLine(w) {
 }
 /* tilted vessel: the glass rotates but the liquid surface stays level and rises to the lip */
 function drawTiltedLiquid(c, it, inner) {
+  if (it.V - (it.film || 0) < 0.03) return; // only a wet film left on the walls: nothing pooled to draw
   // drawn inside the glass's rotated frame; undo the rotation so the surface is level in the room
   const pv = pivotOf(it), ang = tiltAngle(it), lip = lipOf(it);
   const surf = surfaceY(it);
