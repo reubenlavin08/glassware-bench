@@ -3,23 +3,17 @@
 const UI = {};
 let MODE = store.get('mode', 'practice');
 const CONTROLS = [
-  ['Drag', 'pick up and move anything (the dashed box is what you are working with)'],
-  ['S / W', 'squeeze / release the pipet bulb (release = suction)'],
-  ['F', 'hold = index finger sealing the top of the pipet'],
-  ['D', 'with F held: one drop (hold for a slow drip) · dropper, indicator, buret: one drop · Shift+D: half drop on the buret'],
-  ['R', 'tilt and roll the pipet (F held) or the buret (stopcock closed) to coat the walls'],
-  ['E', 'hold = eye level with the meniscus (see the magnified view)'],
-  ['Space', 'hold = pour · squirt the wash bottle · tap solid off the spatula or boat'],
-  ['↑ ↓ / wheel / drag handle', 'buret stopcock · 0 closes it'],
-  ['M · [ ]', 'magnetic stirrer on/off · speed'],
-  ['O · T', 'analytical balance doors · tare (or click the balance)'],
-  ['P', 'hot plate on/off'],
-  ['I · Shift+I', 'invert the volumetric flask (Shift = holding the stopper) · C caps a vial'],
-  ['B', 'buret reader card behind the meniscus'],
-  ['Q', 'close-up camera that follows your hands'],
-  ['X', 'hold = fast-forward time (waiting, cooling)'],
-  ['H', 'hint for the next step (Practice mode only)']
+  ['Anything', [['Drag', 'pick up and move'], ['Q', 'close-up camera'], ['X', 'hold to fast-forward'], ['H', 'hint (Practice)']]],
+  ['Pipet', [['S', 'squeeze bulb'], ['W', 'release bulb (suction)'], ['F', 'hold: finger on top'], ['D', 'with F: drip'], ['R', 'with F: roll to rinse'], ['E', 'hold: eye level']]],
+  ['Buret', [['↑ ↓', 'open / close stopcock'], ['0', 'shut stopcock'], ['D', 'one drop'], ['Shift D', 'half drop'], ['R', 'roll to rinse'], ['B', 'reader card'], ['E', 'hold: eye level']]],
+  ['Pouring', [['Space', 'hold to pour or squirt'], ['I', 'invert flask'], ['Shift I', 'invert holding stopper'], ['C', 'cap vial']]],
+  ['Bench', [['T', 'tare balance'], ['O', 'balance doors'], ['M', 'stirrer on / off'], ['[ ]', 'stirrer speed'], ['P', 'hot plate']]]
 ];
+const keyCaps = k => k.split(' ').map(x => `<kbd>${x}</kbd>`).join('');
+function controlsHtml() {
+  const touch = window.TOUCH ? '<p class="note">On iPad: drag with one finger; the buttons bottom-right change to match what you are holding. Hold them like keys.</p>' : '';
+  return touch + CONTROLS.map(([g, rows]) => `<div class="kgroup"><h4>${g}</h4>${rows.map(([k, v]) => `<div class="krow"><span class="kc">${keyCaps(k)}</span><span>${v}</span></div>`).join('')}</div>`).join('');
+}
 function route() {
   const id = (location.hash || '#home').slice(1);
   const view = $('#view'); view.innerHTML = ''; stopBench();
@@ -56,7 +50,7 @@ function startBench(view, task) {
    <div class="tabp" data-p="nb" ${tabs[0][0] === 'nb' ? '' : 'hidden'}><p class="note">Type a reading, then press Record at that moment.</p><div class="nb"></div></div>
    <div class="tabp" data-p="ck" ${tabs[0][0] === 'ck' ? '' : 'hidden'}><ul class="check"></ul></div>
    <div class="tabp" data-p="coach" hidden><ol class="coach"></ol><details><summary>Everything that happened</summary><ol class="log"></ol></details></div>
-   <div class="tabp" data-p="keys" hidden><dl class="keys">${CONTROLS.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+   <div class="tabp" data-p="keys" hidden><div class="keys">${controlsHtml()}</div></div>
   </div>
   <div class="debrief" hidden></div><div class="rotate">Turn your iPad sideways to play ↻</div>`;
   document.body.classList.add('ingame');
