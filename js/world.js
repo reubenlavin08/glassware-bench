@@ -194,7 +194,7 @@ function dropFx(w, x, y, y2, col) { w.drops.push({ x, y, y2, vy: 60, col }); }
 function tickPipet(w, p, dt) {
   const bulb = bulbOf(w, p), inHand = w.hand === p, K = w.keys, S = p.S;
   const tip = { x: p.x, y: p.y };
-  p.finger = inHand && K.KeyF && !bulb;
+  p.finger = inHand && (K.KeyF || K.KeyD) && !bulb; // D = ease the finger: implies the finger is on
   p.sub = liquidAt(w, tip, p);
   p.touch = p.sub ? null : wallTouch(w, tip, p);
   const vol = p.type === 'vpipet';

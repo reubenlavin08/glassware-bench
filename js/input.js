@@ -73,7 +73,7 @@ function keyAct(w, code, shift) {
   const pipetCtx = s && (s.type === 'vpipet' || s.type === 'spipet' || (s.type === 'bulb' && s.parent)) ? (s.parent || s) : null;
   switch (code) {
     case 'KeyD': {
-      if (pipetCtx || (s && (s.type === 'vpipet' || s.type === 'spipet'))) { const p = pipetCtx || s; if (w.keys.KeyF && !bulbOf(w, p)) { pipetDrop(w, p); p.dripT = 0; } else if (!bulbOf(w, p)) logw(w, 'Hold F (finger on top) to control drops.', 'warn'); return; }
+      if (pipetCtx || (s && (s.type === 'vpipet' || s.type === 'spipet'))) { const p = pipetCtx || s; if (!bulbOf(w, p)) { pipetDrop(w, p); p.dripT = 0; } else logw(w, 'D lets drops out with your finger. Take the bulb off first (hold F while you pull it off), then tap D.', 'warn'); return; }
       if (s && s.type === 'buret') { buretDrop(w, s, shift); return; }
       if (s && s.type === 'pasteur') { if (s.V > 0.02) { const r = emit(w, s, Math.min(0.04, s.V), { x: s.x, y: s.y }, 'dropper'); dropFx(w, s.x, s.y, r.it ? levelY(r.it) : BENCH, COL.water); } else logw(w, 'The dropper is empty. Put its tip in water and press W.', 'warn'); return; }
       if (s && s.type === 'indic') { const r = receiverAt(w, { x: s.x, y: s.y + 2 }, s); dropFx(w, s.x, s.y, r.it ? levelY(r.it) : BENCH, '#e8e8e8'); if (r.it) { r.it.n.ind = (r.it.n.ind || 0) + 1; r.it.V += 0.03; r.it.indDrops = (r.it.indDrops || 0) + 1; logw(w, `1 drop of phenolphthalein into the ${nm(r.it)} (${r.it.indDrops} total).`); COACH.fire(w, 'indicator', { e: r.it }); } else { w.flags.spill += .03; logw(w, 'Indicator dripped onto the bench.', 'bad'); } return; }

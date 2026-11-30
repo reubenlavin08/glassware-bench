@@ -200,7 +200,7 @@ function eyeTarget(w) {
   const b = find(w, q => q.type === 'buret'); if (b && Math.abs(w.ptr.x - b.x) < 40 && w.ptr.y > b.y - b.S.H) return b; return null;
 }
 function drawEye(w, c) {
-  const t = eyeTarget(w); if (!t) return; const ZW = Math.min(250, VIEW.w * 0.18), ZH = Math.min(360, VIEW.h * 0.55), X = VIEW.w - ZW - 12, Y = 12;
+  const t = eyeTarget(w); if (!t) return; const bb = typeof document !== 'undefined' && document.querySelector && document.querySelector('.benchbar'); const Y = bb ? Math.round(bb.getBoundingClientRect().bottom) + 10 : 12; const ZW = Math.min(230, VIEW.w * 0.2), ZH = Math.max(160, Math.min(340, VIEW.h - Y - 60)), X = 12;
   c.fillStyle = 'rgba(255,255,255,.95)'; c.strokeStyle = '#b8c3cc'; c.lineWidth = 1; c.beginPath(); c.roundRect(X, Y, ZW, ZH, 10); c.fill(); c.stroke();
   label(c, 'YOUR EYE (magnified)', X + 12, Y + 20, { a: 'left', w: 700, s: 11, c: '#5a6875' });
   if (!t) { label(c, 'Pick up a pipet or flask,', X + 12, Y + 48, { a: 'left', s: 13 }); label(c, 'or point at the buret.', X + 12, Y + 66, { a: 'left', s: 13 }); return; }
