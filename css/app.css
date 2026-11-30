@@ -247,3 +247,14 @@ a.primary.btnlink{background:var(--accent);color:var(--accent-ink,#fff)}
 .sa textarea{width:100%;font:1rem var(--f-sans,system-ui);padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin-bottom:10px}
 .kp{display:flex;gap:9px;align-items:flex-start;padding:7px 0;line-height:1.4}.kp input{margin-top:4px;width:18px;height:18px}
 .keys2 .nx{margin-top:10px}.rd .gq,.sa .gq{margin-top:10px}
+
+/* ---------- exam-style calcs ---------- */
+.xintro{line-height:1.55;margin:8px 0 14px;font-size:1.02rem}
+.dtab{border-collapse:collapse;margin:8px 0 12px;font-size:.92rem}.dtab td:not(:first-child){font-family:var(--f-mono)}
+.dtab th,.dtab td{border:1px solid var(--line);padding:5px 10px;text-align:right}
+.dtab th:first-child,.dtab td:first-child{text-align:left}
+.dtab thead th{background:var(--panel2);color:var(--muted);font-weight:600}
+.xpart{border-top:1px solid var(--line);padding:10px 0 12px}
+.xpart.right .qtext b:first-child{color:#2f9e5b}.xpart.wrong .qtext b:first-child{color:#d64545}
+.xpart .qtext{font-size:1.02rem;margin:4px 0 8px}
+.xend{margin-top:14px}

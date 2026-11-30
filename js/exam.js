@@ -74,7 +74,7 @@ const D_DATA = { id: 'recording', title: 'Recording data', tag: 'Drill', blurb: 
 const EXAM_PARTS = [
   { t: 'Practical — volumetric glassware', w: 'Highest', pct: 35, links: [['#guide', 'Speedrun cards 1–8'], ['#pipet', 'Pipet bench'], ['#titration', 'Titration bench'], ['#standard', 'Standard solution bench'], ['#dilution', 'Dilution bench'], ['#serological', 'Serological bench'], ['#reading', 'Buret reading']] },
   { t: 'Techniques — short answer & multiple choice', w: 'High', pct: 25, links: [['#guide', 'Speedrun quizzes (all 15)'], ['#shortanswer', 'Short-answer questions']] },
-  { t: 'Calculations — pre-lab & in-lab, any experiment (dilutions yes, not Exp 3 in-lab)', w: 'High', pct: 25, links: [['#calcs', 'Calculation practice']] },
+  { t: 'Calculations — pre-lab & in-lab, any experiment (dilutions yes, not Exp 3 in-lab)', w: 'High', pct: 25, links: [['#calcexam', 'Exam-style problems'], ['#calcs', 'Quick drills']] },
   { t: 'Skills — observations, errors & recording data', w: 'Medium', pct: 15, links: [['#observations', 'Observations'], ['#errors', 'Error direction'], ['#recording', 'Recording data']] },
 ];
 function examHubHtml() {

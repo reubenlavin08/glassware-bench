@@ -75,7 +75,7 @@ const GEN = {
     return { q: `<b>${a[0].toFixed(2)} mL</b> of ${C0.toFixed(4)} M stock is diluted to ${a[1]} mL. Then <b>${b[0].toFixed(2)} mL</b> of that is diluted to ${b[1]} mL. What is the final concentration?`, ans: C2, n: 4, unit: 'M',
       sol: steps([`First: ${C0.toFixed(4)} × ${a[0].toFixed(2)}/${a[1]} = ${sf(C0 * a[0] / a[1], 4)} M`, `Second: ${sf(C0 * a[0] / a[1], 4)} × ${b[0].toFixed(2)}/${b[1]} = <b>${sf(C2, 4)} M</b>`, `Overall dilution factor = ${(a[1] / a[0] * b[1] / b[0]).toFixed(0)}×`]) }; } },
 };
-const D_CALC = { id: 'calcs', title: 'Calculations', tag: 'Drill', blurb: 'Random numbers every time, graded for value and sig figs, with worked solutions.',
+const D_CALC = { id: 'calcs', title: 'Quick calculation drills', tag: 'Drill', blurb: 'Random numbers every time, graded for value and sig figs, with worked solutions.',
   mount(view) {
     const topics = Object.keys(GEN); const st = { on: new Set(topics), i: 0, N: 10, ok: 0, sfok: 0, cur: null, answered: false };
     view.innerHTML = `<div class="drill pane calc"><h2>Calculation practice</h2>
