@@ -271,3 +271,5 @@ a.primary.btnlink{background:var(--accent);color:var(--accent-ink,#fff)}
 .cp h4{margin:16px 0 4px}.mockres{margin-top:18px}
 .mockcta{display:flex;flex-direction:column;gap:2px;margin:8px 0 12px;padding:12px 16px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none}
 .mockcta span{font-size:.85rem;opacity:.9}
+
+.focusbox{margin-top:18px;padding:12px 16px;border:2px solid var(--accent);border-radius:12px}.focusbox h3{margin:0 0 6px;border:0;padding:0}

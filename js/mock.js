@@ -7,7 +7,7 @@ const MOCK_MIN = 90;
 const MOCK_W = { practical: 35, tech: 25, calc: 25, skills: 15 };
 /* remember a mock's questions so the next one prefers new ones (also covers mocks made before this existed) */
 function mockRecord(M) { if (!M) return; const q = M.mc.map(m => m.src || m.q).concat(M.sa.map(w => w.src || w.q)); store.set('mockSeen', [...new Set([...store.get('mockSeen', []), ...q])]); }
-function mockNew() {
+function mockNew(kind) {
   const seen = new Set(store.get('mockSeen', [])); const key = x => x.q ? (x.src || x.q) : (/^Exp \d$/.test(x[0]) ? x[1] : x[0]);
   /* shuffle, but questions you have NOT had in a previous mock come first */
   const sh = a => a.map(x => [(seen.has(key(x)) ? 1 : 0) + Math.random() * 0.999, x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
@@ -19,7 +19,14 @@ function mockNew() {
   const why = sh(['Exp 1', 'Exp 2', 'Exp 3', 'Exp 4']).slice(0, 2).map(e => sh(WHYQ.filter(q => q[0] === e))[0]).map(([ex, q, keys]) => ({ q: `${ex}: ${q}`, keys, src: q }));
   const sa = sh(THINKSA).slice(0, 4).map(([q, keys]) => ({ q, keys, src: q }));
   const calc = [XGEN.exp2full.make(), XGEN[pick(['exp1full', 'exp4full'])].make(), XGEN[pick(['exp2pre', 'exp3dil'])].make()];
-  const M = { start: Date.now(), mc: [...gq, ...dq, ...eq].sort(() => Math.random() - 0.5), sa: [...sa, ...why], calc, a: {}, done: false };
+  let M;
+  if (kind === 'focus') { /* what past students say the final is: EDF/pre-lab calcs, why each step/reagent, titration + dilution, equipment purpose */
+    const eqp = sh(EQUIPQ).slice(0, 7).map(x => mc(x[0], x[1], x[2], 'tech')), th = sh(THINKQ.slice(0, 10)).slice(0, 6).map(x => mc(x[0], x[1], x[2], 'tech'));
+    const w = [...sh(WHYQ.filter(q => q[0] === 'Exp 1')).slice(0, 2), ...sh(WHYQ.filter(q => q[0] === 'Exp 2')).slice(0, 2), ...sh(WHYQ.filter(q => q[0] === 'Exp 4')).slice(0, 2)].map(([ex, q, keys]) => ({ q: `${ex}: ${q}`, keys, src: q }));
+    M = { kind, start: Date.now(), mc: [...eqp, ...th].sort(() => Math.random() - 0.5), sa: w, calc: [XGEN.molar.make(), XGEN.exp2pre.make(), XGEN.exp2full.make(), XGEN[pick(['exp1full', 'exp4full'])].make()], a: {}, done: false };
+    const used = M.mc.map(m => m.q).concat(M.sa.map(x => x.src)); store.set('mockSeen', [...new Set([...store.get('mockSeen', []), ...used])]); return M;
+  }
+  M = { start: Date.now(), mc: [...gq, ...dq, ...eq].sort(() => Math.random() - 0.5), sa: [...sa, ...why], calc, a: {}, done: false };
   const used = [...gq, ...dq].map(m => m.q).concat(eq.map(m => m.src), why.map(w => w.src), sa.map(w => w.q));
   let all = [...seen, ...used]; const bank = bankSize(); if (all.length > bank * 0.9) all = used; /* whole bank seen: start a fresh cycle */
   store.set('mockSeen', all); return M;
@@ -34,13 +41,15 @@ const D_MOCK = { id: 'mock', title: 'Full mock exam', tag: 'Exam', blurb: '90 mi
       <li><b>Written:</b> calculations like the pre-labs and EDFs (chained, from raw data), "why is this step/reagent here" questions for Exp 1–4, equipment and technique MC, and recording data and errors.</li>
       <li>Closed book, a basic calculator only. Aim for <b>${MOCK_MIN} min</b> in total: about 35 for the practical, 55 for the paper.</li></ul>
       <p class="note">Your answers are saved as you go, so you can leave for the benches and come back here. Nothing is marked until you hand in.</p>
-      <button class="primary go">Start the mock (timer starts)</button></div>`;
-      $('.go', view).onclick = () => { M = mockNew(); save(); D_MOCK.mount(view); }; return; }
+      <button class="primary go">Start the full mock (90 min)</button>
+      <div class="focusbox"><h3>Or: the "what Reddit says" exam (60 min)</h3><p>Only what past students say actually gets asked: EDF / pre-lab calculations (incl. molar masses and the one-off formulas), why each step and reagent is there (Exp 1, 2, 4), titration + dilution reasoning, and what each piece of equipment is for. Same practical (titration + dilution benches).</p><button class="primary gof">Start the focused exam (60 min)</button></div></div>`;
+      $('.go', view).onclick = () => { M = mockNew(); save(); D_MOCK.mount(view); };
+      $('.gof', view).onclick = () => { M = mockNew('focus'); save(); D_MOCK.mount(view); }; return; }
     const lastR = store.get('last', {}); const prac = ['titration', 'dilution'].map(id => { const r = lastR[id]; return { id, r: r && r.at >= M.start && r.mode === 'exam' ? r : null }; });
     const L = 'abcdefgh';
     const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
     view.innerHTML = `<div class="drill pane mock calc">
-      <div class="mockbar"><b>Mock lab final</b><span class="timer mono"></span><button class="ghost reset">Discard &amp; restart</button></div>
+      <div class="mockbar"><b>${M.kind === 'focus' ? 'Focused exam (what past students report)' : 'Mock lab final'}</b><span class="timer mono"></span><button class="ghost reset">Discard &amp; restart</button></div>
       <h3>Part 1 · Practical (${MOCK_W.practical}%)</h3>
       <p class="note">Do both benches in <b>Exam mode</b> (no hints or coach), hand each one in, then come back to this page. Your result is picked up automatically.</p>
       <div class="pracs">${prac.map(p => `<div class="prac"><b>${p.id === 'titration' ? 'A. Titrate the unknown HCl with standard NaOH (2 trials within 0.15 mL, [HCl] to 4 sig figs)' : 'B. Make an exact 10× dilution: 25.00 mL → 250.0 mL'}</b>
@@ -52,7 +61,7 @@ const D_MOCK = { id: 'mock', title: 'Full mock exam', tag: 'Exam', blurb: '90 mi
       <div class="cps">${M.calc.map((c, i) => `<div class="cp"><h4>Problem ${i + 1}</h4><div class="xintro">${c.intro}</div>${c.parts.map((p, j) => `<div class="xpart" data-k="c${i}_${j}"><p class="qtext"><b>(${L[j]})</b> ${p.q}</p><div class="cin"><input inputmode="decimal" autocomplete="off" value="${M.a[`c${i}_${j}`] || ''}" ${M.done ? 'readonly' : ''}><span class="unit">${p.unit}</span></div><div class="fb" hidden></div></div>`).join('')}</div>`).join('')}</div>
       <div class="xend"><button class="primary hand">${M.done ? 'Show my results' : 'Hand in the written paper'}</button></div><div class="mockres"></div></div>`;
     // timer
-    const tm = $('.timer', view); const tick = () => { if (!document.body.contains(tm)) return clearInterval(D_MOCK.t); const s = Math.floor(((M.end || Date.now()) - M.start) / 1000), left = MOCK_MIN * 60 - s; tm.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} used · ${left >= 0 ? `${Math.floor(left / 60)} min left` : `${Math.floor(-left / 60)} min OVER`}`; tm.classList.toggle('over', left < 0); };
+    const tm = $('.timer', view); const tick = () => { if (!document.body.contains(tm)) return clearInterval(D_MOCK.t); const s = Math.floor(((M.end || Date.now()) - M.start) / 1000), left = (M.kind === 'focus' ? 60 : MOCK_MIN) * 60 - s; tm.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} used · ${left >= 0 ? `${Math.floor(left / 60)} min left` : `${Math.floor(-left / 60)} min OVER`}`; tm.classList.toggle('over', left < 0); };
     clearInterval(D_MOCK.t); D_MOCK.t = setInterval(tick, 1000); tick();
     $('.reset', view).onclick = () => { if (!M.done && !confirmReset()) return; mockRecord(M); store.set('mock', null); D_MOCK.mount(view); };
     const confirmReset = () => { const b = $('.reset', view); if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = 'Click again to discard'; return false; };
@@ -79,12 +88,12 @@ const D_MOCK = { id: 'mock', title: 'Full mock exam', tag: 'Exam', blurb: '90 mi
         $$('input', K).forEach(cb => cb.onchange = () => { M.a['sak' + i] = $$('input:checked', K).map(x => +x.dataset.j); save(); total(); }); });
       const total = () => {
         const saG = M.sa.reduce((a, s, i) => a + (M.a['sak' + i] || []).length, 0), saM = M.sa.reduce((a, s) => a + s.keys.length, 0);
-        const techPct = (sec.tech[0] / sec.tech[1]) * 0.6 + (saG / saM) * 0.4, skillPct = sec.skills[0] / sec.skills[1], calcPct = cg / cm;
+        const techPct = (sec.tech[0] / sec.tech[1]) * 0.6 + (saG / saM) * 0.4, skillPct = sec.skills[1] ? sec.skills[0] / sec.skills[1] : null, calcPct = cg / cm;
         const pr = prac.filter(p => p.r); const pracPct = pr.length ? pr.reduce((a, p) => a + p.r.pct, 0) / 100 / 2 : null;
         const parts = [['Practical', pracPct, MOCK_W.practical, pr.length < 2 ? `${pr.length}/2 benches done in Exam mode` : prac.map(p => `${p.id} ${p.r.pct}%`).join(', ')],
           ['Techniques (MC + short answer)', techPct, MOCK_W.tech, `MC ${sec.tech[0]}/${sec.tech[1]} · short answer ${saG}/${saM} key points`],
           ['Calculations', calcPct, MOCK_W.calc, `${fmt1(cg)}/${cm} parts${sfLost ? ` · ${sfLost} lost sig-fig marks` : ''}`],
-          ['Observations, errors & data', skillPct, MOCK_W.skills, `${sec.skills[0]}/${sec.skills[1]}`]];
+          ['Observations, errors & data', skillPct, MOCK_W.skills, sec.skills[1] ? `${sec.skills[0]}/${sec.skills[1]}` : 'not in this exam']];
         const counted = parts.filter(p => p[1] != null), wsum = counted.reduce((a, p) => a + p[2], 0), score = counted.reduce((a, p) => a + p[1] * p[2], 0) / wsum * 100;
         const weakest = counted.slice().sort((a, b) => a[1] - b[1])[0];
         $('.mockres', view).innerHTML = `<div class="pane rep"><h3>Mock result: ${Math.round(score)}%${pr.length < 2 ? ' <small class="muted">(practical not complete)</small>' : ''}</h3>

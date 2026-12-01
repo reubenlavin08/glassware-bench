@@ -80,6 +80,17 @@ const XGEN = {
         { q: `Concentration of the ${pc}% standard (M)?`, ans: cstd, n: 2, unit: 'M', tol: 0.02, sol: [`C₂ = ${sf(cs, 2)} × ${Vs.toFixed(2)} / 10.00 = <b>${sf(cstd, 2)} M</b>`] },
         { q: `The diluted drink measures ${sf(cd, 2)} M. What is the dye concentration in the undiluted drink (M)?`, ans: c0, n: 2, unit: 'M', tol: 0.02, sol: [`Dilution factor = ${f2(b)} / ${f2(a)} = ${(b / a).toFixed(2)}`, `c(drink) = ${sf(cd, 2)} × ${(b / a).toFixed(2)} = <b>${sf(c0, 2)} M</b>`, `Check: the original must be more concentrated ✓`] }] }; } },
 
+  molar: { name: 'Molar masses & mole conversions', exp: 'All', make() {
+    const A = { K: 39.10, Al: 26.98, S: 32.07, O: 16.00, H: 1.008, C: 12.01, Pb: 207.2 };
+    const mKHP = 8 * A.C + 5 * A.H + A.K + 4 * A.O, mAlum = A.K + A.Al + 2 * (A.S + 4 * A.O) + 12 * (2 * A.H + A.O), mPbSO4 = A.Pb + A.S + 4 * A.O;
+    const g = rr(1.5, 6.5, 2), nAl = rr(0.010, 0.060, 4);
+    return { intro: `Atomic masses (g/mol): K 39.10, Al 26.98, S 32.07, O 16.00, H 1.008, C 12.01, Pb 207.2.`,
+      parts: [
+        { q: 'Molar mass of KHP, KHC₈H₄O₄ (g/mol)?', ans: mKHP, n: 5, unit: 'g/mol', tol: 0.002, sol: [`C₈H₅KO₄: 8(12.01) + 5(1.008) + 39.10 + 4(16.00) = <b>${mKHP.toFixed(2)} g/mol</b>`] },
+        { q: 'Molar mass of alum, KAl(SO₄)₂·12H₂O (g/mol)?', ans: mAlum, n: 5, unit: 'g/mol', tol: 0.002, sol: [`K + Al + 2(S + 4 O) + 12(2 H + O) = 39.10 + 26.98 + 2(96.07) + 12(18.016) = <b>${mAlum.toFixed(2)} g/mol</b>`, `Don't forget the 12 waters of hydration`] },
+        { q: `Moles of PbSO₄ in ${g.toFixed(2)} g?`, ans: g / mPbSO4, n: 3, unit: 'mol', tol: 0.006, sol: [`M(PbSO₄) = 207.2 + 32.07 + 4(16.00) = ${mPbSO4.toFixed(2)} g/mol`, `mol = ${g.toFixed(2)} / ${mPbSO4.toFixed(2)} = <b>${sf(g / mPbSO4, 3)} mol</b>`] },
+        { q: `Mass of alum that contains ${nAl.toFixed(4)} mol of Al (g)?`, ans: nAl * mAlum, n: 4, unit: 'g', tol: 0.003, sol: [`1 Al per alum, so mol alum = ${nAl.toFixed(4)}`, `mass = ${nAl.toFixed(4)} × ${mAlum.toFixed(2)} = <b>${sf(nAl * mAlum, 4)} g</b>`] }] }; } },
+
   errors: { name: 'Data: precision, % error, sig figs', exp: 'All', make() {
     let tru, vals, mean; do { tru = rr(0.0950, 0.1150, 4); vals = [0, 1, 2].map(() => +(tru * (1 + rr(-0.012, 0.012, 4))).toFixed(4)); mean = vals.reduce((s, v) => s + v, 0) / 3; } while (Math.abs(mean - tru) / tru < 0.002 || Math.max(...vals) === Math.min(...vals));
     const err = Math.abs(mean - tru) / tru * 100; const range = Math.max(...vals) - Math.min(...vals);
