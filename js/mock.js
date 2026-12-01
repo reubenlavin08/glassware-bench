@@ -5,17 +5,24 @@
 'use strict';
 const MOCK_MIN = 90;
 const MOCK_W = { practical: 35, tech: 25, calc: 25, skills: 15 };
+/* remember a mock's questions so the next one prefers new ones (also covers mocks made before this existed) */
+function mockRecord(M) { if (!M) return; const q = M.mc.map(m => m.src || m.q).concat(M.sa.map(w => w.src || w.q)); store.set('mockSeen', [...new Set([...store.get('mockSeen', []), ...q])]); }
 function mockNew() {
-  const sh = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-  const mc = (q, opts, why, sec) => { const order = sh(opts.map((_, i) => i)); return { q, opts: order.map(i => opts[i]), ans: order.indexOf(0), why, sec }; };
+  const seen = new Set(store.get('mockSeen', [])); const key = x => x.q ? (x.src || x.q) : (/^Exp \d$/.test(x[0]) ? x[1] : x[0]);
+  /* shuffle, but questions you have NOT had in a previous mock come first */
+  const sh = a => a.map(x => [(seen.has(key(x)) ? 1 : 0) + Math.random() * 0.999, x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+  const mc = (q, opts, why, sec) => { const order = opts.map((_, i) => i).sort(() => Math.random() - 0.5); return { q, opts: order.map(i => opts[i]), ans: order.indexOf(0), why, sec }; };
   const gq = sh(GUIDE.flatMap(g => (g.q || []).map(x => mc(x[0], x[1], x[2], 'tech')))).slice(0, 8);
   const dq = sh(DATAQ.map(x => mc(x[0], x[1], x[2], 'skills'))).slice(0, 4);
   const lab = { high: 'Result too HIGH', low: 'Result too LOW', none: 'No effect (or random only)' };
-  const eq = sh(ERRQ).slice(0, 3).map(x => { const o = [lab[x[1]], ...Object.keys(lab).filter(k => k !== x[1]).map(k => lab[k])]; const m = mc(x[0] + ' Effect on the reported result?', o, x[2], 'skills'); return m; });
-  const why = ['Exp 1', 'Exp 2', 'Exp 3', 'Exp 4'].map(e => sh(WHYQ.filter(q => q[0] === e))[0]).map(([ex, q, keys]) => ({ q: `${ex}: ${q}`, keys }));
+  const eq = sh(ERRQ).slice(0, 3).map(x => { const o = [lab[x[1]], ...Object.keys(lab).filter(k => k !== x[1]).map(k => lab[k])]; const m = mc(x[0] + ' Effect on the reported result?', o, x[2], 'skills'); m.src = x[0]; return m; });
+  const why = ['Exp 1', 'Exp 2', 'Exp 3', 'Exp 4'].map(e => sh(WHYQ.filter(q => q[0] === e))[0]).map(([ex, q, keys]) => ({ q: `${ex}: ${q}`, keys, src: q }));
   const sa = sh(SAQ).slice(0, 2).map(([q, keys]) => ({ q, keys }));
   const calc = [XGEN.exp2full.make(), XGEN[pick(['exp1full', 'exp4full'])].make(), XGEN[pick(['exp2pre', 'exp3dil'])].make()];
-  return { start: Date.now(), mc: sh([...gq, ...dq, ...eq]), sa: [...why, ...sa], calc, a: {}, done: false };
+  const M = { start: Date.now(), mc: [...gq, ...dq, ...eq].sort(() => Math.random() - 0.5), sa: [...why, ...sa], calc, a: {}, done: false };
+  const used = [...gq, ...dq].map(m => m.q).concat(eq.map(m => m.src), why.map(w => w.src), sa.map(w => w.q));
+  let all = [...seen, ...used]; const bank = bankSize(); if (all.length > bank * 0.9) all = used; /* whole bank seen: start a fresh cycle */
+  store.set('mockSeen', all); return M;
 }
 const D_MOCK = { id: 'mock', title: 'Full mock exam', tag: 'Exam', blurb: '90 min: titration + dilution practical, then a written paper (MC, why-questions, multi-part calcs, recording data).',
   mount(view) {
@@ -47,7 +54,7 @@ const D_MOCK = { id: 'mock', title: 'Full mock exam', tag: 'Exam', blurb: '90 mi
     // timer
     const tm = $('.timer', view); const tick = () => { if (!document.body.contains(tm)) return clearInterval(D_MOCK.t); const s = Math.floor(((M.end || Date.now()) - M.start) / 1000), left = MOCK_MIN * 60 - s; tm.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} used · ${left >= 0 ? `${Math.floor(left / 60)} min left` : `${Math.floor(-left / 60)} min OVER`}`; tm.classList.toggle('over', left < 0); };
     clearInterval(D_MOCK.t); D_MOCK.t = setInterval(tick, 1000); tick();
-    $('.reset', view).onclick = () => { if (!M.done && !confirmReset()) return; store.set('mock', null); D_MOCK.mount(view); };
+    $('.reset', view).onclick = () => { if (!M.done && !confirmReset()) return; mockRecord(M); store.set('mock', null); D_MOCK.mount(view); };
     const confirmReset = () => { const b = $('.reset', view); if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = 'Click again to discard'; return false; };
     $$('[data-go]', view).forEach(b => b.onclick = () => { MODE = 'exam'; store.set('mode', 'exam'); location.hash = '#' + b.dataset.go; });
     // autosave answers
@@ -84,7 +91,7 @@ const D_MOCK = { id: 'mock', title: 'Full mock exam', tag: 'Exam', blurb: '90 mi
           <table class="dtab"><thead><tr><th>Section</th><th>Weight</th><th>Score</th><th>Detail</th></tr></thead><tbody>${parts.map(p => `<tr><td>${p[0]}</td><td>${p[2]}%</td><td>${p[1] == null ? '—' : Math.round(p[1] * 100) + '%'}</td><td style="text-align:left">${p[3]}</td></tr>`).join('')}</tbody></table>
           <p>Weakest area: <b>${weakest[0]}</b>. Review the red items above, then drill it: ${{ 'Practical': '<a href="#titration">Titration bench</a>', 'Techniques (MC + short answer)': '<a href="#whys">Experiment whys</a> · <a href="#guide">Speedrun</a>', 'Calculations': '<a href="#calcexam">Exam-style calculations</a>', 'Observations, errors & data': '<a href="#errors">Error direction</a> · <a href="#recording">Recording data</a>' }[weakest[0]]}.</p>
           <button class="primary again">New mock (fresh questions)</button></div>`;
-        $('.again', view).onclick = () => { store.set('mock', null); D_MOCK.mount(view); };
+        $('.again', view).onclick = () => { mockRecord(M); store.set('mock', null); D_MOCK.mount(view); };
         saveDrill('mock', Math.round(score)); };
       total(); };
     $('.hand', view).onclick = () => { if (!M.done) { M.done = true; M.end = Date.now(); save(); D_MOCK.mount(view); return; } mark(); $('.hand', view).hidden = true; };
