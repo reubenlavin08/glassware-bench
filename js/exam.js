@@ -55,11 +55,11 @@ const D_DATA = { id: 'recording', title: 'Recording data', tag: 'Drill', blurb: 
 /* the four parts of the final, with the tools for each */
 const EXAM_PARTS = [
   { t: 'Practical — volumetric glassware', w: 'Highest', pct: 35, links: [['#guide', 'Speedrun cards 1–8'], ['#pipet', 'Pipet bench'], ['#titration', 'Titration bench'], ['#standard', 'Standard solution bench'], ['#dilution', 'Dilution bench'], ['#serological', 'Serological bench'], ['#reading', 'Buret reading']] },
-  { t: 'Techniques — short answer & multiple choice', w: 'High', pct: 25, links: [['#whys', 'Experiment whys (Exp 1–4)'], ['#guide', 'Speedrun quizzes (all 15)'], ['#shortanswer', 'Short-answer questions']] },
+  { t: 'Techniques — short answer & multiple choice', w: 'High', pct: 25, links: [['#think', 'Think it through (scenarios)'], ['#whys', 'Experiment whys (Exp 1–4)'], ['#guide', 'Speedrun quizzes (all 15)'], ['#shortanswer', 'Short-answer questions']] },
   { t: 'Calculations — pre-lab & in-lab, any experiment (dilutions yes, not Exp 3 in-lab)', w: 'High', pct: 25, links: [['#calcexam', 'Exam-style problems'], ['#calcs', 'Quick drills']] },
   { t: 'Skills — observations, errors & recording data', w: 'Medium', pct: 15, links: [['#observations', 'Observations'], ['#errors', 'Error direction'], ['#recording', 'Recording data']] },
 ];
-function bankSize() { return GUIDE.reduce((a, g) => a + (g.q || []).length, 0) + SAQ.length + WHYQ.length + DATAQ.length + ERRQ.length + OBSQ.length; }
+function bankSize() { return THINKQ.length + THINKSA.length + GUIDE.reduce((a, g) => a + (g.q || []).length, 0) + SAQ.length + WHYQ.length + DATAQ.length + ERRQ.length + OBSQ.length; }
 function examHubHtml() {
   const best = store.get('best', {}), gd = store.get('guideDone', {});
   const score = id => id === '#guide' ? `${Object.keys(gd).length}/${GUIDE.length}` : (best[id.slice(1)] && (best[id.slice(1)].practice ?? best[id.slice(1)].exam) != null ? `${best[id.slice(1)].practice ?? best[id.slice(1)].exam}%` : '');

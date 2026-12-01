@@ -12,14 +12,14 @@ function mockNew() {
   /* shuffle, but questions you have NOT had in a previous mock come first */
   const sh = a => a.map(x => [(seen.has(key(x)) ? 1 : 0) + Math.random() * 0.999, x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
   const mc = (q, opts, why, sec) => { const order = opts.map((_, i) => i).sort(() => Math.random() - 0.5); return { q, opts: order.map(i => opts[i]), ans: order.indexOf(0), why, sec }; };
-  const gq = sh(GUIDE.flatMap(g => (g.q || []).map(x => mc(x[0], x[1], x[2], 'tech')))).slice(0, 8);
+  const gq = sh(THINKQ.map(x => mc(x[0], x[1], x[2], 'tech'))).slice(0, 9); /* scenario / reasoning questions, not recall */
   const dq = sh(DATAQ.map(x => mc(x[0], x[1], x[2], 'skills'))).slice(0, 4);
   const lab = { high: 'Result too HIGH', low: 'Result too LOW', none: 'No effect (or random only)' };
   const eq = sh(ERRQ).slice(0, 3).map(x => { const o = [lab[x[1]], ...Object.keys(lab).filter(k => k !== x[1]).map(k => lab[k])]; const m = mc(x[0] + ' Effect on the reported result?', o, x[2], 'skills'); m.src = x[0]; return m; });
-  const why = ['Exp 1', 'Exp 2', 'Exp 3', 'Exp 4'].map(e => sh(WHYQ.filter(q => q[0] === e))[0]).map(([ex, q, keys]) => ({ q: `${ex}: ${q}`, keys, src: q }));
-  const sa = sh(SAQ).slice(0, 2).map(([q, keys]) => ({ q, keys }));
+  const why = sh(['Exp 1', 'Exp 2', 'Exp 3', 'Exp 4']).slice(0, 2).map(e => sh(WHYQ.filter(q => q[0] === e))[0]).map(([ex, q, keys]) => ({ q: `${ex}: ${q}`, keys, src: q }));
+  const sa = sh(THINKSA).slice(0, 4).map(([q, keys]) => ({ q, keys, src: q }));
   const calc = [XGEN.exp2full.make(), XGEN[pick(['exp1full', 'exp4full'])].make(), XGEN[pick(['exp2pre', 'exp3dil'])].make()];
-  const M = { start: Date.now(), mc: [...gq, ...dq, ...eq].sort(() => Math.random() - 0.5), sa: [...why, ...sa], calc, a: {}, done: false };
+  const M = { start: Date.now(), mc: [...gq, ...dq, ...eq].sort(() => Math.random() - 0.5), sa: [...sa, ...why], calc, a: {}, done: false };
   const used = [...gq, ...dq].map(m => m.q).concat(eq.map(m => m.src), why.map(w => w.src), sa.map(w => w.q));
   let all = [...seen, ...used]; const bank = bankSize(); if (all.length > bank * 0.9) all = used; /* whole bank seen: start a fresh cycle */
   store.set('mockSeen', all); return M;

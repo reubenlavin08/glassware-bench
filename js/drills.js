@@ -57,4 +57,4 @@ const D_OBS = { id: 'observations', title: 'Observations', tag: 'Drill', blurb: 
         $('.nx', view).onclick = () => { st.locked = false; st.i++; if (st.i >= OBSQ.length) { saveDrill('observations', Math.round(100 * st.ok / OBSQ.length)); view.innerHTML = `<div class="drill pane"><h2>Observations</h2><p class="big">${st.ok}/${OBSQ.length}</p><button class="primary again">Try again</button></div>`; $('.again', view).onclick = () => D_OBS.mount(view); return; } draw(); }; }); };
     draw(); } };
 function saveDrill(id, pct) { const best = store.get('best', {}); best[id] = best[id] || {}; if (!(best[id].practice >= pct)) best[id].practice = pct; store.set('best', best); }
-const DRILLS = [D_MOCK, D_GUIDE, D_WHY, D_CALCX, D_CALC, D_SA, D_DATA, D_READ, D_ERR, D_OBS];
+const DRILLS = [D_MOCK, D_THINK, D_GUIDE, D_WHY, D_CALCX, D_CALC, D_SA, D_DATA, D_READ, D_ERR, D_OBS];
